@@ -91,6 +91,6 @@ class StudentApplicationController extends Controller
 
         $path = $request->file($field)->store('student_docs', 'public');
 
-        return asset('storage/' . $path);
+        return asset('public/storage/' . $path);
     }
 }
