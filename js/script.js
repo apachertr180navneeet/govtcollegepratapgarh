@@ -672,6 +672,49 @@ document.addEventListener('DOMContentLoaded', () => {
   // -------------------------------------------------------------------------
   const RAZORPAY_KEY_ID = 'rzp_live_U2NDoogrEmVOAE';
   const ADMISSION_FEE_PAISE = 100; // Rs. 1.00 in paise (100 paise)
+  const ADMISSION_API_URL = 'https://govtcollegepratapgarh.com/crm/api/student-application';
+
+  // Helper: Submit admission form data & files to CRM API after payment success
+  const submitAdmissionToCRM = async (paymentId) => {
+    const formData = new FormData();
+    formData.append('application_no', document.getElementById('appNumber')?.value?.trim() || '');
+    formData.append('mobile', document.getElementById('mobileNumber')?.value?.trim() || '');
+    formData.append('father_name', document.getElementById('fatherName')?.value?.trim() || '');
+    formData.append('mother_name', document.getElementById('motherName')?.value?.trim() || '');
+    formData.append('dob', document.getElementById('dob')?.value || '');
+    formData.append('document_type', document.getElementById('certificate')?.value || 'cc_only');
+    formData.append('razorpay_payment_id', paymentId);
+
+    const fileFieldMap = [
+      { id: 'aadhaarCard', apiField: 'aadhar_card' },
+      { id: 'marksheet1', apiField: 'marksheet' },
+      { id: 'marksheet2', apiField: 'marksheetone' },
+      { id: 'marksheet3', apiField: 'marksheettwo' },
+      { id: 'marksheet4', apiField: 'marksheetthree' },
+      { id: 'marksheet5', apiField: 'marksheetfour' }
+    ];
+
+    fileFieldMap.forEach(({ id, apiField }) => {
+      const inputEl = document.getElementById(id);
+      if (inputEl && inputEl.files && inputEl.files.length > 0) {
+        formData.append(apiField, inputEl.files[0]);
+      }
+    });
+
+    const resp = await fetch(ADMISSION_API_URL, {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json'
+      },
+      body: formData
+    });
+
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data.status) {
+      throw new Error(data.message || `Server error (${resp.status})`);
+    }
+    return data;
+  };
 
   // Helper: Dynamically load Razorpay SDK if not already available
   const loadRazorpaySDK = () => {
@@ -757,11 +800,21 @@ document.addEventListener('DOMContentLoaded', () => {
         theme: {
           color: '#1e3a8a'
         },
-        handler: function (response) {
+        handler: async function (response) {
           // Razorpay payment success callback
           const paymentId = response.razorpay_payment_id || ('PAY-' + Math.floor(10000000 + Math.random() * 90000000));
           const now = new Date();
           const dateStr = now.toLocaleDateString('en-GB') + ', ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+          btnPayNow.disabled = true;
+          btnPayNow.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving Application...';
+
+          try {
+            await submitAdmissionToCRM(paymentId);
+          } catch (apiErr) {
+            console.error('CRM API Error:', apiErr);
+            alert('Payment successful (Payment ID: ' + paymentId + '), but failed to save application in database: ' + (apiErr.message || 'Unknown error'));
+          }
 
           const receiptTxn = document.getElementById('receiptTxnId');
           const receiptDate = document.getElementById('receiptDate');
