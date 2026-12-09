@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCE5A2"/>
+      <stop offset="50%" stop-color="#E6B65C"/>
+      <stop offset="100%" stop-color="#C49335"/>
+    </linearGradient>
+    <linearGradient id="navyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E4572"/>
+      <stop offset="100%" stop-color="#12345A"/>
+    </linearGradient>
+    <linearGradient id="innerGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F3F6FA"/>
+    </linearGradient>
+
+    <!-- Text Path for Circular Typography -->
+    <path id="topTextArc" d="M 50,200 A 150,150 0 1,1 350,200" fill="none"/>
+    <path id="bottomTextArc" d="M 345,200 A 145,145 0 0,1 55,200" fill="none"/>
+  </defs>
+
+  <!-- Outer Ring with Gold Border -->
+  <circle cx="200" cy="200" r="192" fill="#12345A" stroke="url(#goldGrad)" stroke-width="7"/>
+  <circle cx="200" cy="200" r="178" fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-dasharray="4 3"/>
+  <circle cx="200" cy="200" r="140" fill="url(#innerGlow)" stroke="url(#goldGrad)" stroke-width="5"/>
+
+  <!-- Upper Arch Text -->
+  <text font-family="'Outfit', 'Inter', 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="700" fill="url(#goldGrad)" letter-spacing="2.8">
+    <textPath href="#topTextArc" startOffset="50%" text-anchor="middle">
+      GOVT. PG COLLEGE • PRATAPGARH
+    </textPath>
+  </text>
+
+  <!-- Lower Arch Text -->
+  <text font-family="'Outfit', 'Inter', 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF" letter-spacing="2.2">
+    <textPath href="#bottomTextArc" startOffset="50%" text-anchor="middle">
+      ★ RAJASTHAN • ESTD. 1966 ★
+    </textPath>
+  </text>
+
+  <!-- Central Crest Content -->
+  <!-- Radiating Sun Rays in Center -->
+  <g stroke="#E6B65C" stroke-width="1.8" opacity="0.45">
+    <line x1="200" y1="135" x2="200" y2="115"/>
+    <line x1="220" y1="139" x2="235" y2="124"/>
+    <line x1="237" y1="150" x2="255" y2="140"/>
+    <line x1="180" y1="139" x2="165" y2="124"/>
+    <line x1="163" y1="150" x2="145" y2="140"/>
+  </g>
+
+  <!-- Flame / Torch of Knowledge (Wisdom Diya) -->
+  <g transform="translate(200, 150)">
+    <!-- Base / Diya Bowl -->
+    <path d="M -24,20 C -20,32 20,32 24,20 C 14,24 -14,24 -24,20 Z" fill="#C49335"/>
+    <path d="M -26,18 C -20,28 20,28 26,18 L -26,18 Z" fill="url(#goldGrad)"/>
+    <ellipse cx="0" cy="18" rx="26" ry="4" fill="#E6B65C"/>
+    
+    <!-- Outer Flame -->
+    <path d="M 0,-25 C 18,-5 14,14 0,16 C -14,14 -18,-5 0,-25 Z" fill="#E65100"/>
+    <!-- Middle Flame -->
+    <path d="M 0,-20 C 12,-3 10,12 0,14 C -10,12 -12,-3 0,-20 Z" fill="#FF9800"/>
+    <!-- Inner Flame / Core -->
+    <path d="M 0,-14 C 7,-2 6,10 0,11 C -6,10 -7,-2 0,-14 Z" fill="#FFF59D"/>
+  </g>
+
+  <!-- Open Book of Knowledge -->
+  <g transform="translate(200, 208)">
+    <!-- Left Page Base -->
+    <path d="M 0,-5 C -25,-18 -65,-12 -70,16 C -45,10 -15,14 0,22 Z" fill="#12345A"/>
+    <!-- Right Page Base -->
+    <path d="M 0,-5 C 25,-18 65,-12 70,16 C 45,10 15,14 0,22 Z" fill="#12345A"/>
+    
+    <!-- Left Open Page -->
+    <path d="M -2,-2 C -24,-14 -60,-8 -65,18 C -42,12 -15,16 -2,22 Z" fill="#FFFFFF" stroke="#C49335" stroke-width="1.2"/>
+    <!-- Right Open Page -->
+    <path d="M 2,-2 C 24,-14 60,-8 65,18 C 42,12 15,16 2,22 Z" fill="#FFFFFF" stroke="#C49335" stroke-width="1.2"/>
+
+    <!-- Spine -->
+    <path d="M 0,-4 L 0,22" stroke="#C49335" stroke-width="2.5"/>
+
+    <!-- Book Lines / Academic Text Simulation -->
+    <line x1="-50" y1="3" x2="-15" y2="2" stroke="#90A4AE" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="-52" y1="8" x2="-15" y2="7" stroke="#90A4AE" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="-48" y1="13" x2="-15" y2="12" stroke="#90A4AE" stroke-width="1.5" stroke-linecap="round"/>
+
+    <line x1="15" y1="2" x2="50" y2="3" stroke="#90A4AE" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="15" y1="7" x2="52" y2="8" stroke="#90A4AE" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="15" y1="12" x2="48" y2="13" stroke="#90A4AE" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Laurel Wreath Leaves (Symbol of Academic Excellence) -->
+  <g stroke="#C49335" fill="#E6B65C" stroke-width="0.8">
+    <!-- Left Leaves -->
+    <path d="M 125,225 Q 115,200 125,175 Q 130,195 125,225 Z"/>
+    <path d="M 130,240 Q 120,225 125,210 Q 133,225 130,240 Z"/>
+    <path d="M 142,252 Q 130,240 132,228 Q 142,240 142,252 Z"/>
+
+    <!-- Right Leaves -->
+    <path d="M 275,225 Q 285,200 275,175 Q 270,195 275,225 Z"/>
+    <path d="M 270,240 Q 280,225 275,210 Q 267,225 270,240 Z"/>
+    <path d="M 258,252 Q 270,240 268,228 Q 258,240 258,252 Z"/>
+  </g>
+
+  <!-- Motto Ribbon Banner -->
+  <g transform="translate(200, 252)">
+    <path d="M -85,5 L -70,-8 L 70,-8 L 85,5 L 68,18 L -68,18 Z" fill="#12345A" stroke="url(#goldGrad)" stroke-width="1.5"/>
+    <path d="M -85,5 L -70,12 L -70,-8 Z" fill="#0C223A"/>
+    <path d="M 85,5 L 70,12 L 70,-8 Z" fill="#0C223A"/>
+    <text x="0" y="7" text-anchor="middle" font-family="'Outfit', 'Inter', sans-serif" font-size="11" font-weight="700" fill="url(#goldGrad)" letter-spacing="1.5">
+      ज्ञानम् परमम् भूषणम्
+    </text>
+  </g>
+
+  <!-- Small Estd Badge Below Ribbon -->
+  <text x="200" y="278" text-anchor="middle" font-family="'Outfit', 'Inter', sans-serif" font-size="9" font-weight="700" fill="#244B73" letter-spacing="1">
+    ESTABLISHED 1966
+  </text>
+</svg>

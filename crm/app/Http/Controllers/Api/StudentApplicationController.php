@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\StudentApplication;
+use Exception;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+
+class StudentApplicationController extends Controller
+{
+    /**
+     * Store a new student application with document/image uploads (no authentication required).
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'application_no' => 'required|string|max:255',
+            'mobile'         => 'required|string|max:20',
+            'father_name'    => 'required|string|max:255',
+            'mother_name'    => 'required|string|max:255',
+            'dob'            => 'required|string|max:255',
+            'document_type'  => 'nullable|string|max:255',
+            'enrollment_no'  => 'nullable|string|max:255',
+            'aadhar_card'    => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            'marksheet'      => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            'marksheetone'   => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            'marksheettwo'   => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            'marksheetthree' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            'marksheetfour'  => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status'  => false,
+                'message' => $validator->errors()->first(),
+                'errors'  => $validator->errors(),
+            ], 422);
+        }
+
+        try {
+            if (!Storage::disk('public')->exists('student_docs')) {
+                Storage::disk('public')->makeDirectory('student_docs');
+            }
+
+            $applicationRequestId = strtoupper('APP-' . uniqid() . '-' . rand(1000, 9999));
+
+            $application = StudentApplication::create([
+                'application_request_id' => $applicationRequestId,
+                'application_no'         => $request->input('application_no'),
+                'mobile'                 => $request->input('mobile'),
+                'father_name'            => $request->input('father_name'),
+                'mother_name'            => $request->input('mother_name'),
+                'dob'                    => $request->input('dob'),
+                'document_type'          => $request->input('document_type', 'cc_only'),
+                'enrollment_no'          => $request->input('enrollment_no'),
+                'status'                 => 'pending',
+                'status_cartifacate'     => '0',
+                'aadhar_card'            => $this->storeDocument($request, 'aadhar_card'),
+                'marksheet'              => $this->storeDocument($request, 'marksheet'),
+                'marksheetone'           => $this->storeDocument($request, 'marksheetone'),
+                'marksheettwo'           => $this->storeDocument($request, 'marksheettwo'),
+                'marksheetthree'         => $this->storeDocument($request, 'marksheetthree'),
+                'marksheetfour'          => $this->storeDocument($request, 'marksheetfour'),
+            ]);
+
+            return response()->json([
+                'status'  => true,
+                'message' => 'Student application submitted successfully.',
+                'data'    => $application,
+            ], 201);
+        } catch (Exception $e) {
+            return response()->json([
+                'status'  => false,
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Store an uploaded document on the public disk and return its asset URL.
+     */
+    private function storeDocument(Request $request, string $field): ?string
+    {
+        if (!$request->hasFile($field)) {
+            return null;
+        }
+
+        $path = $request->file($field)->store('student_docs', 'public');
+
+        return asset('storage/' . $path);
+    }
+}
