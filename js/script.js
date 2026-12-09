@@ -784,7 +784,7 @@ document.addEventListener('DOMContentLoaded', () => {
         amount: ADMISSION_FEE_PAISE,
         currency: 'INR',
         name: 'Government PG College, Pratapgarh',
-        description: 'Online Admission Verification & Fee (Session 2024-25)',
+        description: 'Online Admission Verification & Fee (Session 2026-27)',
         image: 'images/college-logo.png',
         prefill: prefillData,
         notes: {
@@ -794,7 +794,7 @@ document.addEventListener('DOMContentLoaded', () => {
           dob: dobVal,
           mobile: mobileVal,
           certificate: certVal,
-          session: '2024-25',
+          session: '2026-27',
           college: 'Government PG College, Pratapgarh'
         },
         theme: {
