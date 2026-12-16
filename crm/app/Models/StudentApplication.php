@@ -14,6 +14,7 @@ class StudentApplication extends Model
     protected $fillable = [
         'application_request_id',
         'application_no',
+        'candidate_name',
         'mobile',
         'father_name',
         'mother_name',

@@ -25,7 +25,8 @@
                             <thead>
                                 <tr>
                                     <th>Application Request Id</th>
-                                    <th>Application Number</th>
+                                    <th>Application / Roll Number</th>
+                                    <th>Candidate Name</th>
                                     <th>Mobile</th>
                                     <th>Father Name</th>
                                     <th>Mother Name</th>
@@ -48,6 +49,7 @@
                                                 {{ $app->application_no }}
                                             @endif
                                         </td>
+                                        <td>{{ $app->candidate_name ?? '-' }}</td>
                                         <td>{{ $app->mobile }}</td>
                                         <td>
                                             @if($app->link == 1)
@@ -102,10 +104,32 @@
                                         <td>{{ $app->document_type }}</td>
                                         <td>
                                             @if($app->link == 1)
-                                                <span class="badge bg-success">Linked</span>
+                                                <span class="badge bg-success mb-1 d-inline-block">Linked</span>
                                             @else
-                                                <span class="badge bg-warning">Not Linked</span>
+                                                <span class="badge bg-warning mb-1 d-inline-block">Not Linked</span>
                                             @endif
+                                            <div class="d-flex gap-1 mt-1">
+                                                <form action="{{ route('admin.student.info.generate.tc') }}" method="POST" style="display:inline;">
+                                                    @csrf
+                                                    <input type="hidden" name="application_id" value="{{ $app->id }}">
+                                                    @if($app->student_id)
+                                                        <input type="hidden" name="student_id" value="{{ $app->student_id }}">
+                                                    @endif
+                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                        Download TC
+                                                    </button>
+                                                </form>
+                                                <form action="{{ route('admin.student.info.generate.cc') }}" method="POST" style="display:inline;">
+                                                    @csrf
+                                                    <input type="hidden" name="application_id" value="{{ $app->id }}">
+                                                    @if($app->student_id)
+                                                        <input type="hidden" name="student_id" value="{{ $app->student_id }}">
+                                                    @endif
+                                                    <button type="submit" class="btn btn-sm btn-success">
+                                                        Download CC
+                                                    </button>
+                                                </form>
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach

@@ -29,11 +29,18 @@
                 <form action="{{ route('submit.student') }}" method="post" class="row g-3 align-items-center" enctype="multipart/form-data">
                     @csrf
 
-                    {{-- Application Number --}}
+                    {{-- Candidate Name --}}
+                    <div class="col-md-12">
+                        <label for="candidate_name" class="form-label fw-bold small text-muted">CANDIDATE NAME <span class="text-danger">*</span></label>
+                        <input type="text" id="candidate_name" name="candidate_name"
+                               class="form-control" value="{{ old('candidate_name', request('candidate_name')) }}" placeholder="Enter Candidate Name" required>
+                    </div>
+
+                    {{-- Application Number / Roll Number --}}
                     <div class="col-md-6">
-                        <label for="application_no" class="form-label fw-bold small text-muted">APPLICATION NUMBER</label>
+                        <label for="application_no" class="form-label fw-bold small text-muted">APPLICATION NUMBER / ROLL NUMBER</label>
                         <input type="text" id="application_no" name="application_no" 
-                               class="form-control" value="{{ request('application_no') }}" placeholder="Enter Application Number">
+                               class="form-control" value="{{ request('application_no') }}" placeholder="Enter Application Number / Roll Number">
                     </div>
 
                     {{-- Mobile Number --}}

@@ -40,5 +40,12 @@
 				<div data-i18n="User">Student Application</div>
 			</a>
 		</li>
+
+		<li class="menu-item {{ request()->is('admin/settings') ? 'active' : ''}}">
+			<a href="{{route('admin.settings.index')}}" class="menu-link">
+				<i class="menu-icon tf-icons bx bx-cog"></i>
+				<div data-i18n="Settings">Fee Settings</div>
+			</a>
+		</li>
 	</ul>
 </aside>

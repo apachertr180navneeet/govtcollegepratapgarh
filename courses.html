@@ -742,11 +742,19 @@
         <div class="admission-step-pane is-active" id="admissionStepForm">
           <form id="onlineAdmissionForm" novalidate>
             <div class="admission-form-grid">
+              <!-- Candidate Name (Full Width) -->
+              <div class="adm-field" style="grid-column: 1 / -1;">
+                <label for="candidateName">CANDIDATE NAME <span class="required">*</span></label>
+                <input type="text" id="candidateName" name="candidateName" class="adm-input"
+                  placeholder="Enter Candidate Name" required>
+                <div class="adm-error-msg" id="candidateNameError"></div>
+              </div>
+
               <!-- Row 1 -->
               <div class="adm-field">
-                <label for="appNumber">APPLICATION NUMBER <span class="required">*</span></label>
+                <label for="appNumber">APPLICATION NUMBER / ROLL NUMBER <span class="required">*</span></label>
                 <input type="text" id="appNumber" name="appNumber" class="adm-input"
-                  placeholder="Enter Application Number" required>
+                  placeholder="Enter Application Number / Roll Number" required>
                 <div class="adm-error-msg" id="appNumberError"></div>
               </div>
               <div class="adm-field">
@@ -859,8 +867,12 @@
 
             <div class="fee-summary-box">
               <div class="summary-row">
-                <span>Application Number:</span>
+                <span>Application / Roll Number:</span>
                 <strong id="summaryAppNumber">GPGC-2024-XXXX</strong>
+              </div>
+              <div class="summary-row">
+                <span>Candidate Name:</span>
+                <strong id="summaryCandidateName">&mdash;</strong>
               </div>
               <div class="summary-row">
                 <span>Father Name:</span>
@@ -873,15 +885,15 @@
               <div class="summary-divider"></div>
               <div class="summary-row">
                 <span>College Admission Fee:</span>
-                <span>&#8377;1.00</span>
+                <span id="summaryAdmissionFee">&#8377;1.00</span>
               </div>
               <div class="summary-row">
                 <span>Digital Processing Charge:</span>
-                <span>&#8377;0.00</span>
+                <span id="summaryProcessingCharge">&#8377;0.00</span>
               </div>
               <div class="summary-row total-row">
                 <span>Total Payable:</span>
-                <span class="total-amount">&#8377;1.00</span>
+                <span class="total-amount" id="summaryTotalAmount">&#8377;1.00</span>
               </div>
             </div>
 
@@ -939,12 +951,12 @@
                 <strong id="receiptTxnId">pay_XXXXXXXXXXXXXX</strong>
               </div>
               <div class="receipt-row">
-                <span>Application No:</span>
+                <span>Application / Roll No:</span>
                 <strong id="receiptAppNo">GPGC-2024-XXXX</strong>
               </div>
               <div class="receipt-row">
                 <span>Amount Paid:</span>
-                <strong style="color: #0f5132;">&#8377;1.00</strong>
+                <strong id="receiptAmountPaid" style="color: #0f5132;">&#8377;1.00</strong>
               </div>
               <div class="receipt-row">
                 <span>Payment Gateway:</span>
@@ -976,7 +988,7 @@
   </div>
   <!-- Razorpay Checkout SDK -->
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="js/script.js?v=2.1"></script>
+  <script src="js/script.js?v=2.4"></script>
 </body>
 
 </html>

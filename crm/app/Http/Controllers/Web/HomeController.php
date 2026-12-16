@@ -24,6 +24,10 @@ class HomeController extends Controller
 
     public function submitStudent(Request $request)
     {
+        $request->validate([
+            'candidate_name' => 'required|string|max:255',
+        ]);
+
         //dd($request->document_type);
         // ✅ Ensure folder exists
         if (!Storage::disk('public')->exists('student_docs')) {
@@ -74,6 +78,7 @@ class HomeController extends Controller
         StudentApplication::create([
             'application_request_id' => $applicationRequestId,
             'application_no'         => $request->application_no,
+            'candidate_name'         => $request->candidate_name,
             'mobile'                 => $request->mobile,
             'father_name'            => $request->father_name,
             'mother_name'            => $request->mother_name,

@@ -1,74 +1,246 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Transfer Certificate</title>
-  <style>
-    body { font-family: "Times New Roman", serif; font-size: 14px; }
-    .container { border: 2px solid #000; padding: 20px; margin: 20px; }
-    .header { text-align: center; margin-bottom: 15px; }
-    .header .college-name { font-weight: bold; font-size: 18px; }
-    .header .title { font-size: 16px; font-weight: bold; border: 2px solid #000; display: inline-block; padding: 4px 12px; }
-    .dotted { border-bottom: 1px dotted #000; display: inline-block; min-width: 200px; }
-    table { width: 100%; margin-top: 10px; }
-    td { padding: 5px; vertical-align: top; }
-    .lecture-table { width: 100%; border: 1px solid #000; border-collapse: collapse; margin-top: 15px; }
-    .lecture-table th, .lecture-table td { border: 1px solid #000; padding: 6px; text-align: center; }
-    .footer { margin-top: 50px; text-align: right; font-weight: bold; }
-  </style>
+    <meta charset="UTF-8">
+    <title>Transfer Certificate</title>
+    <style>
+        @page {
+            margin: 22px;
+        }
+        body {
+            font-family: "DejaVu Serif", "Times New Roman", serif;
+            font-size: 13.5px;
+            color: #111;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            border: 2px solid #111;
+            padding: 22px 26px;
+        }
+        .header-college {
+            text-align: center;
+            font-size: 21px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .title-wrap {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .title-box {
+            display: inline-block;
+            border: 2px solid #222;
+            border-radius: 6px;
+            background: #f3f3f3;
+            padding: 6px 24px;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 0.4px;
+        }
+        .meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 8px;
+            font-size: 13.5px;
+        }
+        .meta-table td {
+            padding: 4px 0;
+            vertical-align: bottom;
+        }
+        .serial-no {
+            color: #b91c1c;
+            font-weight: bold;
+            font-size: 15px;
+        }
+        .line-fill {
+            display: inline-block;
+            border-bottom: 1px solid #111;
+            padding: 0 6px 1px 6px;
+            font-weight: bold;
+        }
+        .enroll-row {
+            text-align: center;
+            margin: 6px 0 12px 0;
+            font-size: 13.5px;
+        }
+        .field-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+        }
+        .field-table td {
+            padding: 5px 2px;
+            vertical-align: bottom;
+            font-size: 13.5px;
+        }
+        .field-label {
+            width: 220px;
+            font-weight: bold;
+        }
+        .field-value {
+            border-bottom: 1px solid #111;
+            min-height: 16px;
+        }
+        .subjects-list {
+            margin: 6px 0 8px 0;
+            padding-left: 16px;
+            line-height: 1.7;
+        }
+        .footer-sign {
+            margin-top: 26px;
+            margin-bottom: 14px;
+            text-align: right;
+            font-weight: bold;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .dues-row {
+            margin: 8px 0 12px 0;
+            font-size: 13.5px;
+            font-weight: bold;
+        }
+        .lecture-heading {
+            text-align: center;
+            font-weight: bold;
+            font-size: 13.5px;
+            margin: 8px 0 6px 0;
+        }
+        .lecture-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+        .lecture-table th,
+        .lecture-table td {
+            border: 1px solid #111;
+            padding: 6px;
+            text-align: center;
+            height: 22px;
+        }
+        .lecture-table th {
+            background: #f5f5f5;
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <div class="college-name">Government Post Graduate College, Pratapgarh (Raj.)</div>
-      <div class="title">TRANSFER CERTIFICATE</div>
+    @php
+        $studentName = $student->student_name ?? $application->candidate_name ?? '';
+        $fatherName = $student->father_name ?? $application->father_name ?? '';
+        $className = $student->class ?? $student->course_name ?? '';
+        $sessionVal = $student->session ?? '2026-27';
+        $lastExam = $student->course_name ?? $student->class ?? '';
+        $passYear = $student->pass_year ?? '';
+        $subjects = [
+            $student->subject_combination_1 ?? '',
+            $student->subject_combination_2 ?? '',
+            $student->subject_combination_3 ?? '',
+        ];
+        $issueDate = date('d-m-Y');
+    @endphp
+
+    <div class="container">
+        <div class="header-college">
+            Government Post Graduate College, Pratapgarh (Raj.)
+        </div>
+
+        <div class="title-wrap">
+            <span class="title-box">TRANSFER CERTIFICATE</span>
+        </div>
+
+        <table class="meta-table">
+            <tr>
+                <td style="width: 50%;">
+                    <strong>Serial No.:</strong>
+                    <span class="serial-no">{{ $certificate_number }}</span>
+                </td>
+                <td style="width: 50%; text-align: right;">
+                    <strong>Date:</strong>
+                    <span class="line-fill" style="min-width: 120px; text-align: center;">{{ $issueDate }}</span>
+                </td>
+            </tr>
+        </table>
+
+        <div class="enroll-row">
+            <strong>University Enrollment No.:</strong>
+            <span class="line-fill" style="min-width: 180px; text-align: center;">{{ $enrollment_number }}</span>
+        </div>
+
+        <table class="field-table">
+            <tr>
+                <td class="field-label">Name</td>
+                <td class="field-value" colspan="3">{{ $studentName }}</td>
+            </tr>
+            <tr>
+                <td class="field-label">Father's Name</td>
+                <td class="field-value" colspan="3">{{ $fatherName }}</td>
+            </tr>
+            <tr>
+                <td class="field-label">Class</td>
+                <td class="field-value" style="width: 34%;">{{ $className }}</td>
+                <td style="width: 70px; text-align: right; font-weight: bold;">Session</td>
+                <td class="field-value" style="width: 24%;">{{ $sessionVal }}</td>
+            </tr>
+            <tr>
+                <td class="field-label">Reason for Leaving College</td>
+                <td class="field-value" colspan="3">&nbsp;</td>
+            </tr>
+            <tr>
+                <td class="field-label">Last Exam Passed</td>
+                <td class="field-value">{{ $lastExam }}</td>
+                <td style="text-align: right; font-weight: bold;">Session</td>
+                <td class="field-value">{{ $passYear }}</td>
+            </tr>
+            <tr>
+                <td class="field-label">Failed Examination</td>
+                <td class="field-value" colspan="3">&nbsp;</td>
+            </tr>
+        </table>
+
+        <div style="margin-top: 10px; font-weight: bold;">Subjects:</div>
+        <div class="subjects-list">
+            <div>1. {{ $subjects[0] }}</div>
+            <div>2. {{ $subjects[1] }}</div>
+            <div>3. {{ $subjects[2] }}</div>
+        </div>
+
+        <div style="margin-top: 8px;">
+            <strong>Character:</strong>
+            <span class="line-fill" style="min-width: 180px;">Good</span>
+        </div>
+
+        <div class="footer-sign">
+            Principal<br>
+            Government Post Graduate College, Pratapgarh (Raj.)
+        </div>
+
+        <div class="dues-row">
+            All Dues Paid: &nbsp;&nbsp; Yes / No
+        </div>
+
+        <div class="lecture-heading">Lecture / Attendance Details as follows</div>
+        <table class="lecture-table">
+            <thead>
+                <tr>
+                    <th style="width: 10%;">S.No.</th>
+                    <th style="width: 30%;">Subject</th>
+                    <th style="width: 20%;">Lectures Delivered</th>
+                    <th style="width: 20%;">Lectures Attended</th>
+                    <th style="width: 20%;">Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for ($i = 1; $i <= 5; $i++)
+                    <tr>
+                        <td>{{ $i }}</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                @endfor
+            </tbody>
+        </table>
     </div>
-
-    <div>
-      <strong>Serial No.:</strong> {{ $certificate_type }}/{{ $certificate_number }}/{{ date('Y') }}
-      &nbsp;&nbsp; 
-      <strong>Date:</strong> {{ date('d-m-Y') }}
-      <span style="float:right;"><strong>Enrollment No.:</strong> {{ $enrollment_number }}</span>
-    </div>
-
-    <table>
-      <tr><td>Name</td><td>: {{ $student->student_name }}</td></tr>
-      <tr><td>Father's Name</td><td>: {{ $student->father_name }}</td></tr>
-      <tr><td>Mother's Name</td><td>: {{ $student->mother_name }}</td></tr>
-      <tr><td>Gender</td><td>: {{ ucfirst($student->gender) }}</td></tr>
-      <tr><td>Date of Birth</td><td>: {{ $student->dob }}</td></tr>
-      <tr><td>Category</td><td>: {{ $student->category_name }}</td></tr>
-      <tr><td>Permanent Address</td><td>: {{ $student->permanent_address }}</td></tr>
-      <tr><td>Reason for Leaving College</td><td>: ________________________</td></tr>
-      <tr><td>Last Exam Passed</td><td>: ________________________</td></tr>
-      <tr>
-        <td>Subjects</td>
-        <td>
-          1. {{ $student->subject_combination_1 }}  
-          2. {{ $student->subject_combination_2 }}  
-          3. {{ $student->subject_combination_3 }}  
-          4. {{ $student->subject_combination_4 }}  
-          5. {{ $student->subject_combination_5 }}
-        </td>
-      </tr>
-      <tr><td>Character</td><td>: Good</td></tr>
-      <tr><td>All dues paid</td><td>: Yes / No</td></tr>
-    </table>
-
-    <h4 style="margin-top: 20px;">Lecture / Attendance</h4>
-    <table class="lecture-table">
-      <tr><th>Subject</th><th>Lectures Delivered</th><th>Lectures Attended</th><th>Remarks</th></tr>
-      @for ($i = 1; $i <= 5; $i++)
-        <tr>
-          <td>{{ $i }}</td><td></td><td></td><td></td>
-        </tr>
-      @endfor
-    </table>
-
-    <div class="footer">
-      Principal <br>
-      Government Post Graduate College, Pratapgarh (Raj.)
-    </div>
-  </div>
 </body>
 </html>

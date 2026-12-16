@@ -238,109 +238,152 @@ class StudentInfoController extends Controller
     }
     public function generateCC(Request $request)
     {
-        $student = Student::findOrFail($request->student_id);
+        $student = null;
+        $application = null;
 
-        // Generate 6 digit unique number
-        $uniqueNumber = mt_rand(100000, 999999);
-
-        // Pass student data and unique number to view
-        $data = [
-            'student' => $student,
-            'certificate_number' => $uniqueNumber,
-            'certificate_type' => 'CC'
-        ];
-
-        $pdf = Pdf::loadView('admin.student_info.cc_template', $data);
-
-        // Generate filename
-        $filename = 'C_Certificate_'.$student->student_name.'_'.$uniqueNumber.'.pdf';
-
-        // Create documents directory if it doesn't exist
-        $path = public_path('public/uploads/documents');
-        if(!File::isDirectory($path)){
-            File::makeDirectory($path, 0777, true, true);
+        if ($request->filled('application_id')) {
+            $application = StudentApplication::findOrFail($request->application_id);
         }
 
-        // Save PDF file
-        $pdf->save($path.'/'.$filename);
+        if ($request->filled('student_id')) {
+            $student = Student::find($request->student_id);
+        } elseif (!$student && $application && $application->application_no) {
+            $student = Student::where('application_no', $application->application_no)->first();
+        }
 
-        // Generate full URL for the saved file
-        $fileUrl = url('uploads/documents/'.$filename);
+        if (!$student && !$application) {
+            abort(404, 'Student or application record not found.');
+        }
 
-        // ✅ Insert or Update student_application record
-        StudentApplication::updateOrCreate(
-            ['application_no' => $student->application_no], // Condition
-            [
-                'mobile'         => $student->mobile,
-                'father_name'    => $student->father_name,
-                'mother_name'    => $student->mother_name,
-                'dob'            => $student->dob,
-                'cc_cretifacate' => $fileUrl,   // Save CC certificate url
-                'updated_at'     => now()
-            ]
-        );
+        // Generate 6 digit unique certificate number
+        $uniqueNumber = mt_rand(100000, 999999);
 
-        // Download file
-        return $pdf->download($filename);
-    }
-
-    public function generateTC(Request $request)
-    {
-        $student = Student::findOrFail($request->student_id);
-
-        // ✅ Fetch last TC serial number
-        $lastSerial = StudentApplication::max('tc_serial_no'); 
-        $nextSerial = $lastSerial ? $lastSerial + 1 : 1;
-        $serialNumber = str_pad($nextSerial, 6, '0', STR_PAD_LEFT);
-
-        // ✅ Fetch last enrollment number
-        $lastEnroll = StudentApplication::max('enrollment_no'); 
-        $nextEnroll = $lastEnroll ? intval(substr($lastEnroll, 2)) + 1 : 1;
-
-        // Format enrollment number as EN000001, EN000002, ...
-        $enrollmentNo = 'EN' . str_pad($nextEnroll, 6, '0', STR_PAD_LEFT);
-
-        // Pass data to view
         $data = [
-            'student'            => $student,
-            'certificate_number' => $serialNumber,
-            'enrollment_number'  => $enrollmentNo,
-            'certificate_type'   => 'TC'
+            'student' => $student,
+            'application' => $application,
+            'certificate_number' => $uniqueNumber,
+            'certificate_type' => 'CC',
         ];
 
-        $pdf = Pdf::loadView('admin.student_info.tc_template', $data);
+        $pdf = Pdf::loadView('admin.student_info.cc_template', $data)->setPaper('a4', 'portrait');
 
-        // Generate filename
-        $filename = 'Transfer_Certificate_'.$student->student_name.'_'.$serialNumber.'.pdf';
+        $rawName = $student->student_name ?? $application->candidate_name ?? 'Student';
+        $safeName = preg_replace('/[^A-Za-z0-9_-]/', '_', $rawName);
+        $filename = 'CC_' . $safeName . '_' . $uniqueNumber . '.pdf';
 
-        // Ensure directory exists
         $path = public_path('uploads/documents');
         if (!File::isDirectory($path)) {
             File::makeDirectory($path, 0777, true, true);
         }
 
-        // Save PDF
-        $pdf->save($path.'/'.$filename);
+        $pdf->save($path . '/' . $filename);
+        $fileUrl = asset('public/uploads/documents/' . $filename);
 
-        // Full URL
-        $fileUrl = url('uploads/documents/'.$filename);
+        if ($application) {
+            $application->update([
+                'cc_cretifacate' => $fileUrl,
+                'updated_at'     => now(),
+            ]);
+        } else {
+            StudentApplication::updateOrCreate(
+                ['application_no' => $student->application_no],
+                [
+                    'candidate_name' => $student->student_name,
+                    'mobile'         => $student->mobile,
+                    'father_name'    => $student->father_name,
+                    'mother_name'    => $student->mother_name,
+                    'dob'            => $student->dob,
+                    'cc_cretifacate' => $fileUrl,
+                    'updated_at'     => now(),
+                ]
+            );
+        }
 
-        // ✅ Save or update record with unique TC & enrollment
-        StudentApplication::updateOrCreate(
-            ['application_no' => $student->application_no],
-            [
-                'mobile'          => $student->mobile,
-                'father_name'     => $student->father_name,
-                'mother_name'     => $student->mother_name,
-                'dob'             => $student->dob,
-                'tc_certificate'  => $fileUrl,
-                'tc_serial_no'    => $nextSerial,     // keep numeric serial
-                'enrollment_no'   => $enrollmentNo,   // unique generated EN number
-                'updated_at'      => now()
-            ]
-        );
+        return $pdf->download($filename);
+    }
 
-        // Download file
+    public function generateTC(Request $request)
+    {
+        $student = null;
+        $application = null;
+
+        if ($request->filled('application_id')) {
+            $application = StudentApplication::findOrFail($request->application_id);
+        }
+
+        if ($request->filled('student_id')) {
+            $student = Student::find($request->student_id);
+        } elseif (!$student && $application && $application->application_no) {
+            $student = Student::where('application_no', $application->application_no)->first();
+        }
+
+        if (!$student && !$application) {
+            abort(404, 'Student or application record not found.');
+        }
+
+        // Reuse existing TC serial/enrollment if already generated, else assign next
+        if ($application && $application->tc_serial_no) {
+            $nextSerial = (int) $application->tc_serial_no;
+        } else {
+            $lastSerial = (int) StudentApplication::max('tc_serial_no');
+            $nextSerial = $lastSerial > 0 ? $lastSerial + 1 : 1;
+        }
+        $serialNumber = str_pad($nextSerial, 6, '0', STR_PAD_LEFT);
+
+        if ($application && $application->enrollment_no) {
+            $enrollmentNo = $application->enrollment_no;
+        } else {
+            $lastEnroll = StudentApplication::max('enrollment_no');
+            $nextEnroll = $lastEnroll ? intval(substr($lastEnroll, 2)) + 1 : 1;
+            $enrollmentNo = 'EN' . str_pad($nextEnroll, 6, '0', STR_PAD_LEFT);
+        }
+
+        $data = [
+            'student'            => $student,
+            'application'        => $application,
+            'certificate_number' => $serialNumber,
+            'enrollment_number'  => $enrollmentNo,
+            'certificate_type'   => 'TC',
+        ];
+
+        $pdf = Pdf::loadView('admin.student_info.tc_template', $data)->setPaper('a4', 'portrait');
+
+        $rawName = $student->student_name ?? $application->candidate_name ?? 'Student';
+        $safeName = preg_replace('/[^A-Za-z0-9_-]/', '_', $rawName);
+        $filename = 'TC_' . $safeName . '_' . $serialNumber . '.pdf';
+
+        $path = public_path('uploads/documents');
+        if (!File::isDirectory($path)) {
+            File::makeDirectory($path, 0777, true, true);
+        }
+
+        $pdf->save($path . '/' . $filename);
+        $fileUrl = asset('public/uploads/documents/' . $filename);
+
+        if ($application) {
+            $application->update([
+                'tc_cartificate' => $fileUrl,
+                'tc_serial_no'   => $nextSerial,
+                'enrollment_no'  => $enrollmentNo,
+                'updated_at'     => now(),
+            ]);
+        } else {
+            StudentApplication::updateOrCreate(
+                ['application_no' => $student->application_no],
+                [
+                    'candidate_name' => $student->student_name,
+                    'mobile'         => $student->mobile,
+                    'father_name'    => $student->father_name,
+                    'mother_name'    => $student->mother_name,
+                    'dob'            => $student->dob,
+                    'tc_cartificate' => $fileUrl,
+                    'tc_serial_no'   => $nextSerial,
+                    'enrollment_no'  => $enrollmentNo,
+                    'updated_at'     => now(),
+                ]
+            );
+        }
+
         return $pdf->download($filename);
     }
 

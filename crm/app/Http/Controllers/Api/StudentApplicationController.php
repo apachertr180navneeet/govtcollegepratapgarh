@@ -19,6 +19,7 @@ class StudentApplicationController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'application_no' => 'required|string|max:255',
+            'candidate_name' => 'required|string|max:255',
             'mobile'         => 'required|string|max:20',
             'father_name'    => 'required|string|max:255',
             'mother_name'    => 'required|string|max:255',
@@ -51,6 +52,7 @@ class StudentApplicationController extends Controller
             $application = StudentApplication::create([
                 'application_request_id' => $applicationRequestId,
                 'application_no'         => $request->input('application_no'),
+                'candidate_name'         => $request->input('candidate_name'),
                 'mobile'                 => $request->input('mobile'),
                 'father_name'            => $request->input('father_name'),
                 'mother_name'            => $request->input('mother_name'),

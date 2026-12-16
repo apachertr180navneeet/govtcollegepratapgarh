@@ -459,10 +459,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const openAdmissionModal = () => {
     if (!admissionModal) return;
+    if (typeof fetchAdmissionFee === 'function') fetchAdmissionFee();
     admissionModal.classList.add('is-open');
     admissionModal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    const firstInput = document.getElementById('appNumber');
+    const firstInput = document.getElementById('candidateName') || document.getElementById('appNumber');
     if (firstInput) setTimeout(() => firstInput.focus(), 100);
   };
 
@@ -519,7 +520,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Realtime clear on input
-    ['appNumber', 'mobileNumber', 'fatherName', 'motherName', 'dob', 'aadhaarCard', 'marksheet1', 'certificate'].forEach(id => {
+    ['candidateName', 'appNumber', 'mobileNumber', 'fatherName', 'motherName', 'dob', 'aadhaarCard', 'marksheet1', 'certificate'].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
         el.addEventListener('input', () => clearFieldError(id));
@@ -528,7 +529,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     admissionForm.addEventListener('reset', () => {
-      ['appNumber', 'mobileNumber', 'fatherName', 'motherName', 'dob', 'aadhaarCard', 'marksheet1', 'marksheet2', 'marksheet3', 'marksheet4', 'marksheet5', 'certificate'].forEach(id => clearFieldError(id));
+      ['candidateName', 'appNumber', 'mobileNumber', 'fatherName', 'motherName', 'dob', 'aadhaarCard', 'marksheet1', 'marksheet2', 'marksheet3', 'marksheet4', 'marksheet5', 'certificate'].forEach(id => clearFieldError(id));
     });
 
     admissionForm.addEventListener('submit', (e) => {
@@ -536,6 +537,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let isValid = true;
       let firstErrorEl = null;
 
+      const candidate = document.getElementById('candidateName');
       const appNum = document.getElementById('appNumber');
       const mobNum = document.getElementById('mobileNumber');
       const father = document.getElementById('fatherName');
@@ -545,9 +547,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const mark1 = document.getElementById('marksheet1');
       const cert = document.getElementById('certificate');
 
+      // Validate Candidate Name
+      if (!candidate || !candidate.value.trim() || candidate.value.trim().length < 2) {
+        setFieldError('candidateName', 'Please enter candidate name.');
+        isValid = false;
+        if (!firstErrorEl) firstErrorEl = candidate;
+      } else {
+        clearFieldError('candidateName');
+      }
+
       // Validate Application Number
       if (!appNum || !appNum.value.trim()) {
-        setFieldError('appNumber', 'Please enter your application number.');
+        setFieldError('appNumber', 'Please enter your application number / roll number.');
         isValid = false;
         if (!firstErrorEl) firstErrorEl = appNum;
       } else {
@@ -623,15 +634,18 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // Form is Valid! Populate Summary & Open Pay Now Screen
+      const candidateVal = candidate.value.trim();
       const appNumberVal = appNum.value.trim();
       const mobileVal = mobNum.value.trim();
       const fatherVal = father.value.trim();
 
+      const summaryCandidate = document.getElementById('summaryCandidateName');
       const summaryApp = document.getElementById('summaryAppNumber');
       const summaryFather = document.getElementById('summaryFatherName');
       const summaryMob = document.getElementById('summaryMobile');
       const receiptApp = document.getElementById('receiptAppNo');
 
+      if (summaryCandidate) summaryCandidate.textContent = candidateVal;
       if (summaryApp) summaryApp.textContent = appNumberVal;
       if (summaryFather) summaryFather.textContent = fatherVal;
       if (summaryMob) summaryMob.textContent = mobileVal;
@@ -671,12 +685,66 @@ document.addEventListener('DOMContentLoaded', () => {
   // Razorpay Gateway Configuration & Integration
   // -------------------------------------------------------------------------
   const RAZORPAY_KEY_ID = 'rzp_live_U2NDoogrEmVOAE';
-  const ADMISSION_FEE_PAISE = 100; // Rs. 1.00 in paise (100 paise)
   const ADMISSION_API_URL = 'https://govtcollegepratapgarh.com/crm/api/student-application';
+  const ADMISSION_FEE_API_URL = 'https://govtcollegepratapgarh.com/crm/api/admission-fee';
+
+  // Dynamic fee state loaded from CRM Settings API
+  const feeConfig = {
+    admissionFee: 1.00,
+    processingCharge: 0.00,
+    totalFee: 1.00,
+    totalFeePaise: 100
+  };
+
+  const applyFeeToUI = () => {
+    const fmt = (val) => '₹' + Number(val).toFixed(2);
+    const feeEl = document.getElementById('summaryAdmissionFee');
+    const chargeEl = document.getElementById('summaryProcessingCharge');
+    const totalEl = document.getElementById('summaryTotalAmount');
+    const receiptAmtEl = document.getElementById('receiptAmountPaid');
+
+    if (feeEl) feeEl.textContent = fmt(feeConfig.admissionFee);
+    if (chargeEl) chargeEl.textContent = fmt(feeConfig.processingCharge);
+    if (totalEl) totalEl.textContent = fmt(feeConfig.totalFee);
+    if (receiptAmtEl) receiptAmtEl.textContent = fmt(feeConfig.totalFee);
+    if (btnPayNow && !btnPayNow.disabled) {
+      btnPayNow.innerHTML = `<i class="fa-solid fa-lock"></i> Pay with Razorpay (${fmt(feeConfig.totalFee)})`;
+    }
+  };
+
+  const fetchAdmissionFee = async () => {
+    try {
+      const resp = await fetch(ADMISSION_FEE_API_URL, {
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+      if (!resp.ok) return;
+      const json = await resp.json();
+      if (json && json.status && json.data) {
+        const admFee = parseFloat(json.data.admission_fee);
+        const procCharge = parseFloat(json.data.processing_charge);
+        const total = parseFloat(json.data.total_fee);
+        const totalPaise = parseInt(json.data.total_fee_paise, 10);
+        if (!Number.isNaN(total) && total > 0) {
+          feeConfig.admissionFee = Number.isNaN(admFee) ? total : admFee;
+          feeConfig.processingCharge = Number.isNaN(procCharge) ? 0 : procCharge;
+          feeConfig.totalFee = total;
+          feeConfig.totalFeePaise = !Number.isNaN(totalPaise) && totalPaise > 0 ? totalPaise : Math.round(total * 100);
+          applyFeeToUI();
+        }
+      }
+    } catch (e) {
+      // Keep fallback fee if API is unreachable
+    }
+  };
+
+  // Load latest fee on page load
+  fetchAdmissionFee();
 
   // Helper: Submit admission form data & files to CRM API after payment success
   const submitAdmissionToCRM = async (paymentId) => {
     const formData = new FormData();
+    formData.append('candidate_name', document.getElementById('candidateName')?.value?.trim() || '');
     formData.append('application_no', document.getElementById('appNumber')?.value?.trim() || '');
     formData.append('mobile', document.getElementById('mobileNumber')?.value?.trim() || '');
     formData.append('father_name', document.getElementById('fatherName')?.value?.trim() || '');
@@ -756,6 +824,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // Collect applicant info for Razorpay prefill & notes
+      const candidateVal = document.getElementById('candidateName')?.value?.trim() || '';
       const appNumberVal = document.getElementById('appNumber')?.value?.trim() || '';
       const mobileVal = document.getElementById('mobileNumber')?.value?.trim() || '';
       const fatherVal = document.getElementById('fatherName')?.value?.trim() || '';
@@ -768,7 +837,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const selectedMethod = selectedMethodEl ? selectedMethodEl.value : 'upi';
 
       const prefillData = {
-        name: fatherVal ? `${fatherVal} (Applicant/Father)` : 'Student Applicant',
+        name: candidateVal || (fatherVal ? `${fatherVal} (Applicant/Father)` : 'Student Applicant'),
         contact: mobileVal || ''
       };
       if (selectedMethod === 'upi') {
@@ -779,15 +848,19 @@ document.addEventListener('DOMContentLoaded', () => {
         prefillData.method = 'netbanking';
       }
 
+      // Ensure latest fee is loaded before opening Razorpay
+      await fetchAdmissionFee();
+
       const razorpayOptions = {
         key: RAZORPAY_KEY_ID,
-        amount: ADMISSION_FEE_PAISE,
+        amount: feeConfig.totalFeePaise,
         currency: 'INR',
         name: 'Government PG College, Pratapgarh',
         description: 'Online Admission Verification & Fee (Session 2026-27)',
         image: 'images/college-logo.png',
         prefill: prefillData,
         notes: {
+          candidate_name: candidateVal,
           application_no: appNumberVal,
           father_name: fatherVal,
           mother_name: motherVal,
@@ -828,10 +901,11 @@ document.addEventListener('DOMContentLoaded', () => {
           try {
             localStorage.setItem('admission_receipt_data', JSON.stringify({
               paymentId: paymentId,
+              candidateName: candidateVal,
               applicationNo: appNumberVal,
               fatherName: fatherVal,
               mobile: mobileVal,
-              amount: '₹1.00',
+              amount: '₹' + Number(feeConfig.totalFee).toFixed(2),
               date: dateStr,
               status: 'CONFIRMED (PROVISIONAL)',
               gateway: 'Razorpay'
