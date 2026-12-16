@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ContactController;
+use App\Http\Controllers\Api\RazorpayController;
 use App\Http\Controllers\Api\SettingController as ApiSettingController;
 use App\Http\Controllers\Api\StudentApplicationController;
 use App\Http\Controllers\Api\UserController;
@@ -30,6 +31,8 @@ Route::get('/timezones', [AuthController::class, 'getTimeZones']);
 Route::post('/contact', [ContactController::class, 'submitContact']);
 Route::post('/student-application', [StudentApplicationController::class, 'store']);
 Route::get('/admission-fee', [ApiSettingController::class, 'admissionFee']);
+Route::post('/razorpay/create-order', [RazorpayController::class, 'createOrder']);
+Route::post('/razorpay/verify-payment', [RazorpayController::class, 'verifyPayment']);
 
 Route::group(['prefix'=>'auth'], function(){
     Route::post('/send-phone-otp', [AuthController::class, 'sendPhoneOtp']);

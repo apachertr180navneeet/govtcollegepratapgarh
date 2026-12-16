@@ -687,6 +687,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const RAZORPAY_KEY_ID = 'rzp_live_U2NDoogrEmVOAE';
   const ADMISSION_API_URL = 'https://govtcollegepratapgarh.com/crm/api/student-application';
   const ADMISSION_FEE_API_URL = 'https://govtcollegepratapgarh.com/crm/api/admission-fee';
+  const RAZORPAY_CREATE_ORDER_URL = 'https://govtcollegepratapgarh.com/crm/api/razorpay/create-order';
 
   // Dynamic fee state loaded from CRM Settings API
   const feeConfig = {
@@ -742,7 +743,7 @@ document.addEventListener('DOMContentLoaded', () => {
   fetchAdmissionFee();
 
   // Helper: Submit admission form data & files to CRM API after payment success
-  const submitAdmissionToCRM = async (paymentId) => {
+  const submitAdmissionToCRM = async (paymentResponse) => {
     const formData = new FormData();
     formData.append('candidate_name', document.getElementById('candidateName')?.value?.trim() || '');
     formData.append('application_no', document.getElementById('appNumber')?.value?.trim() || '');
@@ -751,7 +752,9 @@ document.addEventListener('DOMContentLoaded', () => {
     formData.append('mother_name', document.getElementById('motherName')?.value?.trim() || '');
     formData.append('dob', document.getElementById('dob')?.value || '');
     formData.append('document_type', document.getElementById('certificate')?.value || 'cc_only');
-    formData.append('razorpay_payment_id', paymentId);
+    formData.append('razorpay_payment_id', paymentResponse.razorpay_payment_id || '');
+    formData.append('razorpay_order_id', paymentResponse.razorpay_order_id || '');
+    formData.append('razorpay_signature', paymentResponse.razorpay_signature || '');
 
     const fileFieldMap = [
       { id: 'aadhaarCard', apiField: 'aadhar_card' },
@@ -848,13 +851,44 @@ document.addEventListener('DOMContentLoaded', () => {
         prefillData.method = 'netbanking';
       }
 
-      // Ensure latest fee is loaded before opening Razorpay
-      await fetchAdmissionFee();
+      // Create Razorpay order on backend (enables auto-capture & collected amount in Dashboard)
+      let serverOrder = null;
+      try {
+        const orderResp = await fetch(RAZORPAY_CREATE_ORDER_URL, {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            candidate_name: candidateVal,
+            application_no: appNumberVal,
+            mobile: mobileVal
+          })
+        });
+        const orderJson = await orderResp.json().catch(() => ({}));
+        if (!orderResp.ok || !orderJson.status || !orderJson.data || !orderJson.data.order_id) {
+          throw new Error(orderJson.message || `Order creation failed (${orderResp.status})`);
+        }
+        serverOrder = orderJson.data;
+        feeConfig.admissionFee = parseFloat(serverOrder.admission_fee) || feeConfig.admissionFee;
+        feeConfig.processingCharge = parseFloat(serverOrder.processing_charge) || 0;
+        feeConfig.totalFee = parseFloat(serverOrder.amount) || feeConfig.totalFee;
+        feeConfig.totalFeePaise = parseInt(serverOrder.amount_paise, 10) || feeConfig.totalFeePaise;
+        applyFeeToUI();
+      } catch (orderErr) {
+        console.error('Razorpay Order Error:', orderErr);
+        alert('Could not create payment order: ' + (orderErr.message || 'Please try again.'));
+        btnPayNow.disabled = false;
+        btnPayNow.innerHTML = origText;
+        return;
+      }
 
       const razorpayOptions = {
-        key: RAZORPAY_KEY_ID,
-        amount: feeConfig.totalFeePaise,
-        currency: 'INR',
+        key: serverOrder.key || RAZORPAY_KEY_ID,
+        order_id: serverOrder.order_id,
+        amount: serverOrder.amount_paise || feeConfig.totalFeePaise,
+        currency: serverOrder.currency || 'INR',
         name: 'Government PG College, Pratapgarh',
         description: 'Online Admission Verification & Fee (Session 2026-27)',
         image: 'images/college-logo.png',
@@ -883,7 +917,7 @@ document.addEventListener('DOMContentLoaded', () => {
           btnPayNow.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving Application...';
 
           try {
-            await submitAdmissionToCRM(paymentId);
+            await submitAdmissionToCRM(response);
           } catch (apiErr) {
             console.error('CRM API Error:', apiErr);
             alert('Payment successful (Payment ID: ' + paymentId + '), but failed to save application in database: ' + (apiErr.message || 'Unknown error'));

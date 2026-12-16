@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Models\StudentApplication;
 use Exception;
 use Illuminate\Http\JsonResponse;
@@ -49,6 +50,23 @@ class StudentApplicationController extends Controller
 
             $applicationRequestId = strtoupper('APP-' . uniqid() . '-' . rand(1000, 9999));
 
+            $orderId = $request->input('razorpay_order_id');
+            $paymentId = $request->input('razorpay_payment_id');
+            $signature = $request->input('razorpay_signature');
+            $paymentStatus = 'pending';
+            $paidAmount = null;
+
+            if ($orderId && $paymentId && $signature) {
+                $secret = config('services.razorpay.secret');
+                if ($secret) {
+                    $expected = hash_hmac('sha256', $orderId . '|' . $paymentId, $secret);
+                    if (hash_equals($expected, $signature)) {
+                        $paymentStatus = 'captured';
+                        $paidAmount = Setting::getFee()['total_fee'];
+                    }
+                }
+            }
+
             $application = StudentApplication::create([
                 'application_request_id' => $applicationRequestId,
                 'application_no'         => $request->input('application_no'),
@@ -61,6 +79,10 @@ class StudentApplicationController extends Controller
                 'enrollment_no'          => $request->input('enrollment_no'),
                 'status'                 => 'pending',
                 'status_cartifacate'     => '0',
+                'razorpay_order_id'      => $orderId,
+                'razorpay_payment_id'    => $paymentId,
+                'payment_status'         => $paymentStatus,
+                'paid_amount'            => $paidAmount,
                 'aadhar_card'            => $this->storeDocument($request, 'aadhar_card'),
                 'marksheet'              => $this->storeDocument($request, 'marksheet'),
                 'marksheetone'           => $this->storeDocument($request, 'marksheetone'),

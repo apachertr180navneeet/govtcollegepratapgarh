@@ -23,3 +23,10 @@ CREATE TABLE IF NOT EXISTS `settings` (
 INSERT INTO `settings` (`admission_fee`, `processing_charge`, `created_at`, `updated_at`)
 SELECT 1.00, 0.00, NOW(), NOW()
 WHERE NOT EXISTS (SELECT 1 FROM `settings`);
+
+-- 4. Add Razorpay payment tracking columns to student_application
+ALTER TABLE `student_application`
+  ADD COLUMN `razorpay_order_id` VARCHAR(255) NULL AFTER `enrollment_no`,
+  ADD COLUMN `razorpay_payment_id` VARCHAR(255) NULL AFTER `razorpay_order_id`,
+  ADD COLUMN `payment_status` VARCHAR(50) NOT NULL DEFAULT 'pending' AFTER `razorpay_payment_id`,
+  ADD COLUMN `paid_amount` DECIMAL(10,2) NULL AFTER `payment_status`;
