@@ -265,7 +265,14 @@ class StudentInfoController extends Controller
             'certificate_type' => 'CC',
         ];
 
-        $pdf = Pdf::loadView('admin.student_info.cc_template', $data)->setPaper('a4', 'portrait');
+        $this->ensureFontDirectory();
+
+        $pdf = Pdf::loadView('admin.student_info.cc_template', $data)
+            ->setOption([
+                'isFontSubsettingEnabled' => true,
+                'isHtml5ParserEnabled'    => true,
+            ])
+            ->setPaper('a4', 'portrait');
 
         $rawName = $student->student_name ?? $application->candidate_name ?? 'Student';
         $safeName = preg_replace('/[^A-Za-z0-9_-]/', '_', $rawName);
@@ -346,7 +353,14 @@ class StudentInfoController extends Controller
             'certificate_type'   => 'TC',
         ];
 
-        $pdf = Pdf::loadView('admin.student_info.tc_template', $data)->setPaper('a4', 'portrait');
+        $this->ensureFontDirectory();
+
+        $pdf = Pdf::loadView('admin.student_info.tc_template', $data)
+            ->setOption([
+                'isFontSubsettingEnabled' => true,
+                'isHtml5ParserEnabled'    => true,
+            ])
+            ->setPaper('a4', 'portrait');
 
         $rawName = $student->student_name ?? $application->candidate_name ?? 'Student';
         $safeName = preg_replace('/[^A-Za-z0-9_-]/', '_', $rawName);
@@ -405,7 +419,24 @@ class StudentInfoController extends Controller
 
         return view('admin.student_info.student_application_list', compact('applications'));
     }
-    
 
+    /**
+     * Ensure DomPDF's storage/fonts directory exists and remove stale cross-platform font cache.
+     */
+    private function ensureFontDirectory(): void
+    {
+        $fontDir = storage_path('fonts');
+        if (!File::isDirectory($fontDir)) {
+            File::makeDirectory($fontDir, 0775, true, true);
+        }
 
+        $installedJson = $fontDir . DIRECTORY_SEPARATOR . 'installed-fonts.json';
+        if (File::exists($installedJson)) {
+            $contents = File::get($installedJson);
+            // Clear stale Windows paths when running on Linux or vice versa
+            if (DIRECTORY_SEPARATOR === '/' && str_contains($contents, ':\\')) {
+                File::delete($installedJson);
+            }
+        }
+    }
 }
