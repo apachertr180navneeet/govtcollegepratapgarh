@@ -5,10 +5,10 @@
     <title>Character Certificate</title>
     <style>
         @page {
-            margin: 22px;
+            margin: 24px;
         }
         body {
-            font-family: "DejaVu Serif", "Times New Roman", serif;
+            font-family: "Times New Roman", Times, serif;
             font-size: 14px;
             color: #111;
             margin: 0;
@@ -20,90 +20,98 @@
         }
         .inner-border {
             border: 1.5px solid #111;
-            padding: 26px 32px;
+            padding: 28px 34px;
         }
         .header-college {
             text-align: center;
-            font-size: 22px;
+            font-size: 21px;
             font-weight: bold;
-            letter-spacing: 0.3px;
             margin-bottom: 18px;
         }
         .title-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
         .logo-cell {
-            width: 120px;
+            width: 100px;
             vertical-align: middle;
         }
         .logo-cell img {
-            width: 95px;
+            width: 88px;
             height: auto;
         }
         .title-cell {
             text-align: center;
             vertical-align: middle;
-            padding-right: 120px;
         }
         .title-box {
             display: inline-block;
             border: 2px solid #222;
-            border-radius: 6px;
-            background: #f3f3f3;
-            padding: 8px 26px;
-            font-size: 20px;
+            background-color: #f3f3f3;
+            padding: 8px 22px;
+            font-size: 18px;
             font-weight: bold;
             letter-spacing: 0.5px;
         }
         .meta-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 8px;
-            margin-bottom: 24px;
+            margin-bottom: 22px;
             font-size: 14px;
         }
         .meta-table td {
             padding: 4px 0;
             vertical-align: bottom;
         }
-        .line-fill {
-            display: inline-block;
-            border-bottom: 1.5px solid #111;
-            padding: 0 8px 2px 8px;
-            font-weight: bold;
-        }
         .serial-no {
             color: #b91c1c;
             font-weight: bold;
-            font-size: 16px;
+            font-size: 15px;
+        }
+        .line-val {
+            display: inline-block;
+            border-bottom: 1px solid #111;
+            padding: 0 8px 2px 8px;
+            font-weight: bold;
         }
         .cert-intro {
             text-align: center;
             font-size: 16px;
             font-weight: bold;
-            margin: 18px 0 24px 0;
+            margin: 14px 0 22px 0;
         }
-        .cert-line {
+        .form-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 14px;
+        }
+        .form-table td {
+            padding: 10px 4px 4px 0;
+            vertical-align: bottom;
             font-size: 15px;
-            line-height: 2.3;
-            margin: 6px 0;
         }
-        .full-line {
-            width: 68%;
-            min-width: 300px;
+        .lbl-cell {
+            white-space: nowrap;
+            width: 1%;
+            padding-right: 10px;
         }
-        .mid-line {
-            min-width: 130px;
-            text-align: center;
+        .val-cell {
+            border-bottom: 1px solid #111;
+            font-weight: bold;
+            padding-left: 8px;
+        }
+        .para-line {
+            font-size: 15px;
+            line-height: 2.2;
+            margin-top: 12px;
         }
         .bottom-date {
-            margin-top: 32px;
+            margin-top: 34px;
             font-size: 14px;
         }
         .footer-sign {
-            margin-top: 40px;
+            margin-top: 42px;
             text-align: right;
             font-weight: bold;
             font-size: 15px;
@@ -138,6 +146,7 @@
                     <td class="title-cell">
                         <span class="title-box">CHARACTER CERTIFICATE</span>
                     </td>
+                    <td style="width: 100px;">&nbsp;</td>
                 </tr>
             </table>
 
@@ -149,38 +158,39 @@
                     </td>
                     <td style="width: 45%; text-align: right;">
                         <strong>Date:</strong>
-                        <span class="line-fill" style="min-width: 120px; text-align: center;">{{ $issueDate }}</span>
+                        <span class="line-val" style="min-width: 110px; text-align: center;">{{ $issueDate }}</span>
                     </td>
                 </tr>
             </table>
 
-            <div class="cert-intro">This is to certify that &mdash;</div>
+            <div class="cert-intro">This is to certify that -</div>
 
-            <div class="cert-line">
-                Mr. / Ms. (Student Name):
-                <span class="line-fill full-line">{{ $studentName ?: ' ' }}</span>
-            </div>
+            <table class="form-table">
+                <tr>
+                    <td class="lbl-cell">Mr. / Ms. (Candidate Name)</td>
+                    <td class="val-cell">{{ $studentName ?: ' ' }}</td>
+                </tr>
+                <tr>
+                    <td class="lbl-cell">Son / Daughter of Shri</td>
+                    <td class="val-cell">{{ $fatherName ?: ' ' }}</td>
+                </tr>
+            </table>
 
-            <div class="cert-line">
-                Son / Daughter of Shri:
-                <span class="line-fill full-line">{{ $fatherName ?: ' ' }}</span>
-            </div>
-
-            <div class="cert-line">
+            <div class="para-line">
                 has been a regular student of this college from session
-                <span class="line-fill mid-line">{{ $sessionFrom }}</span>
+                <span class="line-val" style="min-width: 90px; text-align: center;">{{ $sessionFrom }}</span>
                 to
-                <span class="line-fill mid-line">{{ $sessionTo }}</span>.
+                <span class="line-val" style="min-width: 90px; text-align: center;">{{ $sessionTo }}</span>.
             </div>
 
-            <div class="cert-line">
+            <div class="para-line">
                 During this period, his / her conduct and character has been
-                <span class="line-fill" style="min-width: 210px; text-align: center;">{{ $characterText }}</span>.
+                <span class="line-val" style="min-width: 190px; text-align: center;">{{ $characterText }}</span>.
             </div>
 
             <div class="bottom-date">
                 <strong>Date:</strong>
-                <span class="line-fill" style="min-width: 140px; text-align: center;">{{ $issueDate }}</span>
+                <span class="line-val" style="min-width: 120px; text-align: center;">{{ $issueDate }}</span>
             </div>
 
             <div class="footer-sign">

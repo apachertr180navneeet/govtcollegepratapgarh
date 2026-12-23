@@ -17,6 +17,18 @@
     </h5>
     <div class="row">
         <div class="col-xl-6 col-lg-6">
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
             <div class="card profile-card">
                 <div class="card-body  pb-5">
                     <form action="{{ route('admin.update.profile') }}" method="POST" enctype="multipart/form-data">
@@ -72,11 +84,18 @@
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                @if($user->avatar)
-                                    <img src="{{asset($user->avatar)}}" class="user-image" id="user-image">
-                                @else
-                                    <img src="{{asset('assets/admin/img/avatars/1.png')}}" class="user-image" id="user-image">
-                                @endif
+                                @php
+                                    $avatarUrl = asset('public/assets/admin/img/avatars/1.png');
+                                    if (!empty($user->avatar)) {
+                                        $relAvatar = ltrim($user->avatar, '/');
+                                        if (str_starts_with($relAvatar, 'http')) {
+                                            $avatarUrl = $relAvatar;
+                                        } elseif (file_exists(public_path($relAvatar))) {
+                                            $avatarUrl = asset('public/' . $relAvatar);
+                                        }
+                                    }
+                                @endphp
+                                <img src="{{ $avatarUrl }}" class="user-image" id="user-image" alt="Profile Picture">
                             </div>
                         </div>
                        

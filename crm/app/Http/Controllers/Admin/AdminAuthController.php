@@ -243,13 +243,14 @@ class AdminAuthController extends Controller
                 return redirect()->back()->withInput($request->all())->withErrors($validator->errors());
             }
             
-            if($request->file("avatar")) {
+            if($request->hasFile("avatar")) {
                 $file = $request->file("avatar");
-                $filename = time() . $file->getClientOriginalName();
+                $cleanName = preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+                $filename = time() . '_' . $cleanName;
                 $folder = "uploads/user/";
                 $path = public_path($folder);
                 if (!File::exists($path)) {
-                    File::makeDirectory($path, $mode = 0777, true, true);
+                    File::makeDirectory($path, 0777, true, true);
                 }
                 $file->move($path, $filename);
                 $user->avatar = $folder . $filename;
