@@ -394,7 +394,9 @@ class StudentInfoController extends Controller
         if ($request->filled('student_id')) {
             $student = Student::find($request->student_id);
         } elseif (!$student && $application && $application->application_no) {
-            $student = Student::where('application_no', $application->application_no)->first();
+            $student = Student::where('application_no', $application->application_no)
+                ->orWhere('roll_no', $application->application_no)
+                ->first();
         }
 
         if (!$student && !$application) {
@@ -468,7 +470,9 @@ class StudentInfoController extends Controller
         if ($request->filled('student_id')) {
             $student = Student::find($request->student_id);
         } elseif (!$student && $application && $application->application_no) {
-            $student = Student::where('application_no', $application->application_no)->first();
+            $student = Student::where('application_no', $application->application_no)
+                ->orWhere('roll_no', $application->application_no)
+                ->first();
         }
 
         if (!$student && !$application) {
@@ -548,22 +552,19 @@ class StudentInfoController extends Controller
         return $pdf->download($filename);
     }
 
-   public function studentApplicationList()
+    public function studentApplicationList()
     {
         $applications = DB::table('student_application as sa')
-            ->leftJoin('students as s', function ($join) {
-                $join->on(DB::raw('TRIM(LOWER(sa.mobile))'), '=', DB::raw('TRIM(LOWER(s.mobile))'))
-                    ->on(DB::raw('TRIM(LOWER(sa.father_name))'), '=', DB::raw('TRIM(LOWER(s.father_name))'))
-                    ->on(DB::raw('TRIM(LOWER(sa.mother_name))'), '=', DB::raw('TRIM(LOWER(s.mother_name))'))
-                    ->on(DB::raw('TRIM(LOWER(sa.application_no))'), '=', DB::raw('TRIM(LOWER(s.application_no))'));
-            })
             ->select(
                 'sa.*',
-                's.id as student_id',
-                DB::raw('CASE WHEN s.id IS NOT NULL THEN 1 ELSE 0 END as link')
+                DB::raw("(SELECT s.id FROM students s WHERE TRIM(sa.application_no) != '' AND (TRIM(LOWER(s.application_no)) = TRIM(LOWER(sa.application_no)) OR TRIM(LOWER(s.roll_no)) = TRIM(LOWER(sa.application_no))) LIMIT 1) as student_id")
             )
             ->orderBy('sa.id', 'desc')
-            ->get();
+            ->get()
+            ->map(function ($app) {
+                $app->link = $app->student_id ? 1 : 0;
+                return $app;
+            });
 
         return view('admin.student_info.student_application_list', compact('applications'));
     }
