@@ -17,12 +17,24 @@
 		<!-- /Search -->
 
 		<ul class="navbar-nav flex-row align-items-center ms-auto">
+			@php
+				$authUser = Auth::user();
+				$headerAvatarUrl = asset('public/assets/admin/img/avatars/1.png');
+				if ($authUser && !empty($authUser->avatar)) {
+					$relAvatar = ltrim($authUser->avatar, '/');
+					if (str_starts_with($relAvatar, 'http')) {
+						$headerAvatarUrl = $relAvatar;
+					} elseif (file_exists(public_path($relAvatar))) {
+						$headerAvatarUrl = asset('public/' . $relAvatar);
+					}
+				}
+			@endphp
 			<!-- User -->
 			<li class="nav-item navbar-dropdown dropdown-user dropdown">
 				<a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);"
 					data-bs-toggle="dropdown">
 					<div class="avatar avatar-online">
-						<img src="{{asset('assets/admin/img/avatars/1.png')}}" alt="admin" class="w-px-40 h-auto rounded-circle" />
+						<img src="{{ $headerAvatarUrl }}" alt="admin" class="w-px-40 h-auto rounded-circle" />
 					</div>
 				</a>
 				<ul class="dropdown-menu dropdown-menu-end">
@@ -31,11 +43,7 @@
 							<div class="d-flex">
 								<div class="flex-shrink-0 me-3">
 									<div class="avatar avatar-online">
-										@if(!empty($user->avatar) && file_exists(public_path('/').$user->avatar))
-		                                    <img src="{{asset($user->avatar)}}" alt="User Image" class="w-px-40 h-auto rounded-circle">
-		                                @else
-		                                    <img src="{{asset('assets/admin/img/avatars/1.png')}}"  alt="User Image" class="w-px-40 h-auto rounded-circle">
-		                                @endif
+										<img src="{{ $headerAvatarUrl }}" alt="User Image" class="w-px-40 h-auto rounded-circle">
 									</div>
 								</div>
 								<div class="flex-grow-1">
