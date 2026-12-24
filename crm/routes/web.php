@@ -92,6 +92,7 @@ Route::name('admin.')->prefix('admin')->group(function () {
             Route::post('/student/generate-tc', [StudentInfoController::class, 'generateTC'])->name('generate.tc');
 
             Route::get("/student/application-list", [StudentInfoController::class, 'studentApplicationList'])->name('application.list');
+            Route::post("/student/update-document-status", [StudentInfoController::class, 'updateDocumentStatus'])->name('update.document.status');
 
 
         });

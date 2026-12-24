@@ -421,6 +421,21 @@ class StudentInfoController extends Controller
         return view('admin.student_info.student_application_list', compact('applications'));
     }
 
+    public function updateDocumentStatus(Request $request)
+    {
+        $validated = $request->validate([
+            'application_id'     => 'required|integer|exists:student_application,id',
+            'status_cartifacate' => 'required|in:0,1,2',
+        ]);
+
+        StudentApplication::where('id', $validated['application_id'])->update([
+            'status_cartifacate' => $validated['status_cartifacate'],
+            'updated_at'         => now(),
+        ]);
+
+        return redirect()->back()->with('success', 'Document status updated successfully.');
+    }
+
     /**
      * Ensure DomPDF's storage/fonts directory exists and remove stale cross-platform font cache.
      */

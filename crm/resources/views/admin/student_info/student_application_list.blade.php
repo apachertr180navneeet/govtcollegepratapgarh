@@ -17,6 +17,13 @@
         </div>
     </div>
 
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
     <div class="card">
         <div class="card-body">
             <div class="table-responsive">
@@ -33,6 +40,7 @@
                             <th>Marksheets</th>
                             <th>Certificate Type</th>
                             <th>Status</th>
+                            <th>Document Status</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -99,6 +107,23 @@
                                     @endif
                                 </td>
                                 <td>
+                                    @php
+                                        $docStatus = (string) ($app->status_cartifacate ?? '0');
+                                    @endphp
+                                    <form action="{{ route('admin.student.info.update.document.status') }}" method="POST" class="d-flex align-items-center gap-1">
+                                        @csrf
+                                        <input type="hidden" name="application_id" value="{{ $app->id }}">
+                                        <select name="status_cartifacate"
+                                                class="form-select form-select-sm {{ $docStatus === '1' ? 'border-success text-success' : ($docStatus === '2' ? 'border-danger text-danger' : 'border-warning text-warning') }}"
+                                                style="min-width: 115px; font-weight: 600;"
+                                                onchange="this.form.submit()">
+                                            <option value="0" {{ $docStatus === '0' ? 'selected' : '' }}>Pending</option>
+                                            <option value="1" {{ $docStatus === '1' ? 'selected' : '' }}>Provided</option>
+                                            <option value="2" {{ $docStatus === '2' ? 'selected' : '' }}>Rejected</option>
+                                        </select>
+                                    </form>
+                                </td>
+                                <td>
                                     <div class="d-flex gap-1 text-nowrap">
                                         <form action="{{ route('admin.student.info.generate.tc') }}" method="POST" style="display:inline;">
                                             @csrf
@@ -121,7 +146,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="11" class="text-center text-muted py-4">No student applications found.</td>
+                                <td colspan="12" class="text-center text-muted py-4">No student applications found.</td>
                             </tr>
                         @endforelse
                     </tbody>
