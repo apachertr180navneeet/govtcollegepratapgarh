@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 use Illuminate\Http\Request;
 use App\Models\User;
@@ -150,6 +152,150 @@ class StudentInfoController extends Controller
     {
         // Pass both single record and list to the view
         return view('admin.student_info.import');
+    }
+
+    public function downloadSample()
+    {
+        $headers = [
+            'A'  => 'sr_no',
+            'B'  => 'course_name',
+            'C'  => 'application_no',
+            'D'  => 'application_date',
+            'E'  => 'student_name',
+            'F'  => 'category_name',
+            'G'  => 'mbc_candidate',
+            'H'  => 'disable',
+            'I'  => 'minority',
+            'J'  => 'minority_cast',
+            'K'  => 'ews',
+            'L'  => 'dob',
+            'M'  => 'gender',
+            'N'  => 'mobile',
+            'O'  => 'father_name',
+            'P'  => 'mother_name',
+            'Q'  => 'current_address',
+            'R'  => 'current_state',
+            'S'  => 'current_district',
+            'T'  => 'current_tehsil',
+            'U'  => 'current_pincode',
+            'V'  => 'permanent_address',
+            'W'  => 'permanent_state',
+            'X'  => 'permanent_district',
+            'Y'  => 'permanent_pincode',
+            'Z'  => 'percentage',
+            'AA' => 'merit_no',
+            'AB' => 'seatcategory',
+            'AC' => 'feefor',
+            'AD' => 'total_fees',
+            'AE' => 'token_no',
+            'AF' => 'token_date',
+            'AG' => 'seaction',
+            'AH' => 'scholor_no',
+            'AI' => 'compulsary_subject',
+            'AJ' => 'final_subject',
+            'AK' => 'subject_combination_1',
+            'AL' => 'subject_combination_2',
+            'AM' => 'subject_combination_3',
+            'AN' => 'subject_combination_4',
+            'AO' => 'subject_combination_5',
+            'AP' => 'subject_combination_6',
+            'AQ' => 'subject_combination_7',
+            'AR' => 'bpl',
+            'AS' => 'willingness_to_join_professional_course',
+            'AT' => '12th_percentage',
+            'AU' => 'ydc',
+            'AV' => 'ncc',
+            'AW' => 'nss',
+            'AX' => 'rover_rengering',
+            'AY' => 'human_right_cell',
+            'AZ' => 'women_cell',
+            'BA' => 'email',
+            'BB' => 'roll_no',
+            'BC' => 'pass_year',
+            'BD' => 'total_marks',
+            'BE' => 'obtain_marks',
+            'BF' => 'board',
+            'BG' => 'class',
+        ];
+
+        $sampleRow = [
+            'A'  => '1',
+            'B'  => 'B.A. Part I',
+            'C'  => 'APP2026001',
+            'D'  => '2026-07-01',
+            'E'  => 'RAHUL SHARMA',
+            'F'  => 'GEN',
+            'G'  => 'No',
+            'H'  => 'No',
+            'I'  => 'No',
+            'J'  => '',
+            'K'  => 'No',
+            'L'  => '2004-05-15',
+            'M'  => 'Male',
+            'N'  => '9876543210',
+            'O'  => 'RAMESH SHARMA',
+            'P'  => 'SUNITA DEVI',
+            'Q'  => 'Banswara Road, Pratapgarh',
+            'R'  => 'Rajasthan',
+            'S'  => 'Pratapgarh',
+            'T'  => 'Pratapgarh',
+            'U'  => '312605',
+            'V'  => 'Banswara Road, Pratapgarh',
+            'W'  => 'Rajasthan',
+            'X'  => 'Pratapgarh',
+            'Y'  => '312605',
+            'Z'  => '78.50',
+            'AA' => '12',
+            'AB' => 'GEN',
+            'AC' => 'Regular',
+            'AD' => '1200',
+            'AE' => 'TKN001',
+            'AF' => '2026-07-02',
+            'AG' => 'A',
+            'AH' => 'SCH001',
+            'AI' => 'General Hindi',
+            'AJ' => 'Hindi Literature',
+            'AK' => 'Hindi Literature',
+            'AL' => 'History',
+            'AM' => 'Political Science',
+            'AN' => '',
+            'AO' => '',
+            'AP' => '',
+            'AQ' => '',
+            'AR' => 'No',
+            'AS' => 'No',
+            'AT' => '78.50',
+            'AU' => 'No',
+            'AV' => 'No',
+            'AW' => 'No',
+            'AX' => 'No',
+            'AY' => 'No',
+            'AZ' => 'No',
+            'BA' => 'rahul@example.com',
+            'BB' => '2026001',
+            'BC' => '2026-27',
+            'BD' => '500',
+            'BE' => '392',
+            'BF' => 'RBSE',
+            'BG' => 'B.A. Part I',
+        ];
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Students');
+
+        foreach ($headers as $col => $title) {
+            $sheet->setCellValue($col . '1', $title);
+            $sheet->setCellValue($col . '2', $sampleRow[$col] ?? '');
+        }
+        $sheet->getStyle('A1:BG1')->getFont()->setBold(true);
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, 'student_import_sample.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
     }
 
 

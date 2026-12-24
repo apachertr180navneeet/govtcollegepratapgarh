@@ -8,7 +8,10 @@
                 <span class="text-primary fw-light">Student Import</span>
             </h5>
         </div>
-        <div class="col-md-6 text-md-end mt-2 mt-md-0">
+        <div class="col-md-6 text-md-end mt-2 mt-md-0 d-flex justify-content-md-end gap-2">
+            <a href="{{ route('admin.student.info.import.sample') }}" class="btn btn-sm btn-success">
+                Download Sample (.xlsx)
+            </a>
             <a href="{{ route('admin.student.info.list') }}" class="btn btn-sm btn-secondary">
                 Back to List
             </a>

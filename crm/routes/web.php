@@ -84,6 +84,7 @@ Route::name('admin.')->prefix('admin')->group(function () {
             Route::post("update", [StudentInfoController::class, 'update'])->name('update');
 
             Route::get("student-import", [StudentInfoController::class, 'import'])->name('import');
+            Route::get("student-import-sample", [StudentInfoController::class, 'downloadSample'])->name('import.sample');
 
             Route::post("student-import-post", [StudentInfoController::class, 'importpost'])->name('import.post');
 
