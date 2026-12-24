@@ -129,23 +129,35 @@
                                     </form>
                                 </td>
                                 <td>
+                                    @php
+                                        $docType = strtolower(trim((string) ($app->document_type ?? '')));
+                                        $showTC = in_array($docType, ['tc_only', 'transfer certificate (tc)', 'both', 'both cc & tc', 'both cc and tc', ''], true);
+                                        $showCC = in_array($docType, ['cc_only', 'character certificate (cc)', 'both', 'both cc & tc', 'both cc and tc', ''], true);
+                                    @endphp
                                     <div class="d-flex gap-1 text-nowrap">
-                                        <form action="{{ route('admin.student.info.generate.tc') }}" method="POST" style="display:inline;">
-                                            @csrf
-                                            <input type="hidden" name="application_id" value="{{ $app->id }}">
-                                            @if($app->student_id)
-                                                <input type="hidden" name="student_id" value="{{ $app->student_id }}">
-                                            @endif
-                                            <button type="submit" class="btn btn-xs btn-primary">Download TC</button>
-                                        </form>
-                                        <form action="{{ route('admin.student.info.generate.cc') }}" method="POST" style="display:inline;">
-                                            @csrf
-                                            <input type="hidden" name="application_id" value="{{ $app->id }}">
-                                            @if($app->student_id)
-                                                <input type="hidden" name="student_id" value="{{ $app->student_id }}">
-                                            @endif
-                                            <button type="submit" class="btn btn-xs btn-success">Download CC</button>
-                                        </form>
+                                        @if($showTC)
+                                            <form action="{{ route('admin.student.info.generate.tc') }}" method="POST" style="display:inline;">
+                                                @csrf
+                                                <input type="hidden" name="application_id" value="{{ $app->id }}">
+                                                @if($app->student_id)
+                                                    <input type="hidden" name="student_id" value="{{ $app->student_id }}">
+                                                @endif
+                                                <button type="submit" class="btn btn-xs btn-primary">Download TC</button>
+                                            </form>
+                                        @endif
+                                        @if($showCC)
+                                            <form action="{{ route('admin.student.info.generate.cc') }}" method="POST" style="display:inline;">
+                                                @csrf
+                                                <input type="hidden" name="application_id" value="{{ $app->id }}">
+                                                @if($app->student_id)
+                                                    <input type="hidden" name="student_id" value="{{ $app->student_id }}">
+                                                @endif
+                                                <button type="submit" class="btn btn-xs btn-success">Download CC</button>
+                                            </form>
+                                        @endif
+                                        @if(!$showTC && !$showCC)
+                                            <span class="text-muted">N/A</span>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>

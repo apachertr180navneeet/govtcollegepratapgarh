@@ -80,7 +80,7 @@
         <div class="field" style="top: 23.6%; left: 18%;">{{ $studentName }}</div>
 
         <!-- पिता का नाम (Father's Name) -->
-        <div class="field" style="top: 25.4%; left: 23%;">{{ $fatherName }}</div>
+        <div class="field" style="top: 26.0%; left: 23%;">{{ $fatherName }}</div>
 
         <!-- कक्षा (Class) & सत्र (Session) -->
         <div class="field" style="top: 30.3%; left: 15%;">{{ $className }}</div>
