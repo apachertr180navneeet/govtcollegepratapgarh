@@ -255,8 +255,9 @@ class StudentInfoController extends Controller
             abort(404, 'Student or application record not found.');
         }
 
-        // Generate 6 digit unique certificate number
-        $uniqueNumber = mt_rand(100000, 999999);
+        // Generate sequential dynamic 6-digit certificate number
+        $ccCount = StudentApplication::whereNotNull('cc_cretifacate')->count();
+        $uniqueNumber = str_pad($ccCount + 1, 6, '0', STR_PAD_LEFT);
 
         $data = [
             'student' => $student,
