@@ -109,13 +109,18 @@
                                 <td>
                                     @php
                                         $docStatus = (string) ($app->status_cartifacate ?? '0');
+                                        $statusStyle = match($docStatus) {
+                                            '1' => 'background-color: #e8fadf; color: #2b7a0b; border-color: #b7eb9f;',
+                                            '2' => 'background-color: #ffe5e5; color: #b42318; border-color: #f5b5b5;',
+                                            default => 'background-color: #fff8e6; color: #9a6700; border-color: #f5d98e;',
+                                        };
                                     @endphp
                                     <form action="{{ route('admin.student.info.update.document.status') }}" method="POST" class="d-flex align-items-center gap-1">
                                         @csrf
                                         <input type="hidden" name="application_id" value="{{ $app->id }}">
                                         <select name="status_cartifacate"
-                                                class="form-select form-select-sm {{ $docStatus === '1' ? 'border-success text-success' : ($docStatus === '2' ? 'border-danger text-danger' : 'border-warning text-warning') }}"
-                                                style="min-width: 115px; font-weight: 600;"
+                                                class="form-select form-select-sm"
+                                                style="min-width: 115px; font-weight: 600; {{ $statusStyle }}"
                                                 onchange="this.form.submit()">
                                             <option value="0" {{ $docStatus === '0' ? 'selected' : '' }}>Pending</option>
                                             <option value="1" {{ $docStatus === '1' ? 'selected' : '' }}>Provided</option>
