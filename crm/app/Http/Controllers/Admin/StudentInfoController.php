@@ -562,6 +562,7 @@ class StudentInfoController extends Controller
                 's.id as student_id',
                 DB::raw('CASE WHEN s.id IS NOT NULL THEN 1 ELSE 0 END as link')
             )
+            ->orderBy('sa.id', 'desc')
             ->get();
 
         return view('admin.student_info.student_application_list', compact('applications'));
