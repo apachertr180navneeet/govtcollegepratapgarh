@@ -4,14 +4,24 @@
 
 @section('content')
 <div class="container-fluid flex-grow-1 container-p-y">
-    <div class="row">
+    <div class="row align-items-center mb-3">
         <div class="col-md-6">
-            <h5 class="py-2 mb-2">
-                <span class="text-primary fw-light">Student Info</span>
+            <h5 class="mb-0">
+                <span class="text-primary fw-light">Student Details</span>
             </h5>
         </div>
-        <div class="col-md-6 text-end">
-            <a href="{{ route('admin.student.info.list') }}" class="btn btn-secondary">Back to List</a>
+        <div class="col-md-6 d-flex justify-content-md-end gap-2 mt-2 mt-md-0">
+            <form action="{{ route('admin.student.info.generate.tc') }}" method="POST" target="_blank" style="display:inline;">
+                @csrf
+                <input type="hidden" name="student_id" value="{{ $student->id }}">
+                <button type="submit" class="btn btn-sm btn-primary">Download TC</button>
+            </form>
+            <form action="{{ route('admin.student.info.generate.cc') }}" method="POST" target="_blank" style="display:inline;">
+                @csrf
+                <input type="hidden" name="student_id" value="{{ $student->id }}">
+                <button type="submit" class="btn btn-sm btn-success">Download CC</button>
+            </form>
+            <a href="{{ route('admin.student.info.list') }}" class="btn btn-sm btn-secondary">Back to List</a>
         </div>
     </div>
 
@@ -231,33 +241,13 @@
                             <div class="col-md-6"><label class="form-label">Board</label><input type="text" class="form-control" name="board" value="{{ $student->board }}"></div>
                             <div class="col-md-6"><label class="form-label">Class</label><input type="text" class="form-control" name="class" value="{{ $student->class }}"></div>
 
-                            <div class="col-md-3">
+                            <div class="col-12 mt-3">
                                 <button type="submit" class="btn btn-primary">
                                     Update Detail
                                 </button>
                             </div>
                         </div>
                     </form>
-                    {{-- ✅ Generate CC Submit Button --}}
-                    <div class="mt-3 text-end">
-                        <form action="{{ route('admin.student.info.generate.cc') }}" method="POST" target="_blank">
-                            @csrf
-                            <input type="hidden" name="student_id" value="{{ $student->id }}">
-                            <button type="submit" class="btn btn-primary">
-                                Generate CC
-                            </button>
-                        </form>
-                    </div>
-
-                    <div class="mt-3 text-end">
-                        <form action="{{ route('admin.student.info.generate.tc') }}" method="POST" target="_blank">
-                            @csrf
-                            <input type="hidden" name="student_id" value="{{ $student->id }}">
-                            <button type="submit" class="btn btn-primary">
-                                Generate TC
-                            </button>
-                        </form>
-                    </div>
                 </div>
             </div>
         </div>
