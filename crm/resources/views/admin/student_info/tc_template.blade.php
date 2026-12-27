@@ -27,16 +27,28 @@
         }
         .field {
             position: absolute;
-            font-size: 12.5px;
+            font-size: 13pt;
             font-weight: bold;
             color: #111;
             line-height: 1;
             white-space: nowrap;
         }
+        .field-name {
+            font-size: 13.5pt;
+        }
+        .field-sm {
+            font-size: 12pt;
+        }
+        .field-tbl {
+            font-size: 10.5pt;
+        }
+        .field-center {
+            text-align: center;
+        }
         .serial-box {
             color: #b91c1c;
-            font-size: 15px;
-            padding: 2px 6px;
+            font-size: 16pt;
+            padding: 0;
         }
     </style>
 </head>
@@ -68,46 +80,46 @@
         @endif
 
         <!-- क्रमांक (Serial No) - covers stamped 692 -->
-        <div class="field serial-box" style="top: 16.0%; left: 19.0%;">{{ $certificate_number }}</div>
+        <div class="field serial-box" style="top: 108.5pt; left: 96pt;">{{ $certificate_number }}</div>
 
         <!-- दिनांक (Date) -->
-        <div class="field" style="top: 15.6%; left: 77%;">{{ $issueDate }}</div>
+        <div class="field field-center" style="top: 107.8pt; left: 420pt; width: 118pt; font-size: 12.5pt;">{{ $issueDate }}</div>
 
         <!-- विश्वविद्यालय नामांकन संख्या (Enrollment No) -->
-        <div class="field" style="top: 19.3%; left: 53%;">{{ $enrollment_number }}</div>
+        <div class="field field-center" style="top: 131.9pt; left: 291pt; width: 148pt;">{{ $enrollment_number }}</div>
 
         <!-- नाम (Name) -->
-        <div class="field" style="top: 23.6%; left: 18%;">{{ $studentName }}</div>
+        <div class="field field-name" style="top: 155.5pt; left: 92pt;">{{ $studentName }}</div>
 
         <!-- पिता का नाम (Father's Name) -->
-        <div class="field" style="top: 26.0%; left: 23%;">{{ $fatherName }}</div>
+        <div class="field" style="top: 170.0pt; left: 126pt;">{{ $fatherName }}</div>
 
         <!-- कक्षा (Class) & सत्र (Session) -->
-        <div class="field" style="top: 30.3%; left: 15%;">{{ $className }}</div>
-        <div class="field" style="top: 30.3%; left: 57%;">{{ $sessionVal }}</div>
+        <div class="field field-sm" style="top: 199.5pt; left: 86pt;">{{ $className }}</div>
+        <div class="field field-sm" style="top: 199.7pt; left: 326pt;">{{ $sessionVal }}</div>
 
         <!-- महाविद्यालय छोड़ने का कारण (Reason) -->
-        <div class="field" style="top: 33.6%; left: 38%;">{{ $leavingReason }}</div>
+        <div class="field field-sm" style="top: 215.7pt; left: 216pt;">{{ $leavingReason }}</div>
 
         <!-- अन्तिम उत्तीर्ण परीक्षा (Last Exam Passed) & सत्र -->
-        <div class="field" style="top: 36.5%; left: 31%;">{{ $lastExam }}</div>
-        <div class="field" style="top: 36.8%; left: 71%;">{{ $passYear }}</div>
+        <div class="field field-sm" style="top: 241.6pt; left: 172pt;">{{ $lastExam }}</div>
+        <div class="field field-sm" style="top: 247.9pt; left: 408pt;">{{ $passYear }}</div>
 
         <!-- अनुत्तीर्ण परीक्षा (Failed Exam) -->
-        <div class="field" style="top: 40.5%; left: 25%;">{{ $failedExam }}</div>
+        <div class="field field-sm" style="top: 263.8pt; left: 142pt;">{{ $failedExam }}</div>
 
         <!-- विषय (Subjects 1, 2, 3) -->
-        <div class="field" style="top: 48.0%; left: 13%;">{{ $subjects[0] }}</div>
-        <div class="field" style="top: 51.4%; left: 13%;">{{ $subjects[1] }}</div>
-        <div class="field" style="top: 54.8%; left: 13%;">{{ $subjects[2] }}</div>
+        <div class="field field-sm" style="top: 320.6pt; left: 74pt;">{{ $subjects[0] }}</div>
+        <div class="field field-sm" style="top: 342.8pt; left: 74pt;">{{ $subjects[1] }}</div>
+        <div class="field field-sm" style="top: 365.0pt; left: 74pt;">{{ $subjects[2] }}</div>
 
         <!-- चरित्र (Character) -->
-        <div class="field" style="top: 57.6%; left: 16%;">{{ $characterVal }}</div>
+        <div class="field" style="top: 378.9pt; left: 98pt;">{{ $characterVal }}</div>
 
         <!-- Lecture / Attendance Subjects (Rows 1-3) -->
-        <div class="field" style="top: 79.2%; left: 13%; font-size: 11px;">{{ $subjects[0] }}</div>
-        <div class="field" style="top: 83.0%; left: 13%; font-size: 11px;">{{ $subjects[1] }}</div>
-        <div class="field" style="top: 86.7%; left: 13%; font-size: 11px;">{{ $subjects[2] }}</div>
+        <div class="field field-tbl" style="top: 526.6pt; left: 76pt;">{{ $subjects[0] }}</div>
+        <div class="field field-tbl" style="top: 550.2pt; left: 76pt;">{{ $subjects[1] }}</div>
+        <div class="field field-tbl" style="top: 574.3pt; left: 76pt;">{{ $subjects[2] }}</div>
     </div>
 </body>
 </html>

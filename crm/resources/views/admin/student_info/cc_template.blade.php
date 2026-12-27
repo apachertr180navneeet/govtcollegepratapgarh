@@ -27,16 +27,26 @@
         }
         .field {
             position: absolute;
-            font-size: 13.5px;
+            font-size: 13.5pt;
             font-weight: bold;
             color: #111;
             line-height: 1;
             white-space: nowrap;
         }
+        .field-name {
+            font-size: 14pt;
+        }
+        .field-date {
+            font-size: 13pt;
+            text-align: center;
+        }
+        .field-center {
+            text-align: center;
+        }
         .serial-box {
             color: #b91c1c;
-            font-size: 15.5px;
-            padding: 2px 6px;
+            font-size: 16pt;
+            padding: 0;
         }
     </style>
 </head>
@@ -59,26 +69,26 @@
         @endif
 
         <!-- क्रमांक (Serial No) - covers stamped 443 -->
-        <div class="field serial-box" style="top: 26.6%; left: 26.2%;">{{ $certificate_number }}</div>
+        <div class="field serial-box" style="top: 178.2pt; left: 126pt;">{{ $certificate_number }}</div>
 
         <!-- दिनांक (Top Right Date) -->
-        <div class="field" style="top: 28.0%; left: 73%;">{{ $issueDate }}</div>
+        <div class="field field-date" style="top: 181.0pt; left: 404pt; width: 125pt;">{{ $issueDate }}</div>
 
         <!-- श्री छात्र/छात्रा (Student Name) -->
-        <div class="field" style="top: 39.2%; left: 30%;">{{ $studentName }}</div>
+        <div class="field field-name" style="top: 248.8pt; left: 172pt;">{{ $studentName }}</div>
 
         <!-- आत्मज/आत्मजा श्री (Father Name) -->
-        <div class="field" style="top: 45.2%; left: 38%;">{{ $fatherName }}</div>
+        <div class="field field-name" style="top: 287.3pt; left: 215pt;">{{ $fatherName }}</div>
 
         <!-- सत्र (From) से (To) -->
-        <div class="field" style="top: 51.0%; left: 19%;">{{ $sessionFrom }}</div>
-        <div class="field" style="top: 51.0%; left: 46%;">{{ $sessionTo }}</div>
+        <div class="field field-center" style="top: 335.8pt; left: 95pt; width: 141pt;">{{ $sessionFrom }}</div>
+        <div class="field field-center" style="top: 336.7pt; left: 256pt; width: 121pt;">{{ $sessionTo }}</div>
 
         <!-- आचरण एवं चरित्र (Character) -->
-        <div class="field" style="top: 63.8%; left: 54%;">{{ $characterText }}</div>
+        <div class="field" style="top: 409.7pt; left: 316pt;">{{ $characterText }}</div>
 
         <!-- दिनांक (Bottom Left Date) -->
-        <div class="field" style="top: 76.4%; left: 22%;">{{ $issueDate }}</div>
+        <div class="field field-date" style="top: 489.5pt; left: 114pt; width: 123pt;">{{ $issueDate }}</div>
     </div>
 </body>
 </html>
