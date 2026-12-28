@@ -27,6 +27,8 @@ class StudentApplicationController extends Controller
             'dob'            => 'required|string|max:255',
             'document_type'  => 'nullable|string|max:255',
             'enrollment_no'  => 'nullable|string|max:255',
+            'start_year'     => 'nullable|digits:4|integer|min:1950|max:2100',
+            'end_year'       => 'nullable|digits:4|integer|min:1950|max:2100',
             'aadhar_card'    => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
             'marksheet'      => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
             'marksheetone'   => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
@@ -34,6 +36,14 @@ class StudentApplicationController extends Controller
             'marksheetthree' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
             'marksheetfour'  => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ]);
+
+        $validator->after(function ($v) use ($request) {
+            if ($request->filled('start_year') && $request->filled('end_year')) {
+                if ((int) $request->input('end_year') < (int) $request->input('start_year')) {
+                    $v->errors()->add('end_year', 'End year must be greater than or equal to start year.');
+                }
+            }
+        });
 
         if ($validator->fails()) {
             return response()->json([
@@ -76,7 +86,9 @@ class StudentApplicationController extends Controller
                 'mother_name'            => $request->input('mother_name'),
                 'dob'                    => $request->input('dob'),
                 'document_type'          => $request->input('document_type', 'cc_only'),
-                'enrollment_no'          => $request->input('enrollment_no'),
+                'enrollment_no'          => $request->filled('enrollment_no') ? trim((string) $request->input('enrollment_no')) : null,
+                'start_year'             => $request->filled('start_year') ? trim((string) $request->input('start_year')) : null,
+                'end_year'               => $request->filled('end_year') ? trim((string) $request->input('end_year')) : null,
                 'status'                 => 'pending',
                 'status_cartifacate'     => '0',
                 'razorpay_order_id'      => $orderId,

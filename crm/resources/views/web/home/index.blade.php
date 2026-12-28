@@ -64,11 +64,32 @@
                                class="form-control" value="{{ request('mother_name') }}" placeholder="Enter Mother Name">
                     </div>
 
+                    {{-- Enrollment Number --}}
+                    <div class="col-md-6">
+                        <label for="enrollment_no" class="form-label fw-bold small text-muted">ENROLLMENT NUMBER</label>
+                        <input type="text" id="enrollment_no" name="enrollment_no"
+                               class="form-control" value="{{ old('enrollment_no', request('enrollment_no')) }}" placeholder="Enter Enrollment Number">
+                    </div>
+
                     {{-- Date of Birth --}}
                     <div class="col-md-6">
                         <label for="dob" class="form-label fw-bold small text-muted">DATE OF BIRTH</label>
                         <input type="date" id="dob" name="dob" 
                                class="form-control" value="{{ request('dob') }}">
+                    </div>
+
+                    {{-- Start Year --}}
+                    <div class="col-md-6">
+                        <label for="start_year" class="form-label fw-bold small text-muted">START YEAR <span class="text-danger">*</span></label>
+                        <input type="number" id="start_year" name="start_year" min="1950" max="2100" step="1"
+                               class="form-control" value="{{ old('start_year', request('start_year')) }}" placeholder="e.g. 2024" required>
+                    </div>
+
+                    {{-- End Year --}}
+                    <div class="col-md-6">
+                        <label for="end_year" class="form-label fw-bold small text-muted">END YEAR <span class="text-danger">*</span></label>
+                        <input type="number" id="end_year" name="end_year" min="1950" max="2100" step="1"
+                               class="form-control" value="{{ old('end_year', request('end_year')) }}" placeholder="e.g. 2027" required>
                     </div>
 
                     {{-- Aadhaar Card Upload --}}

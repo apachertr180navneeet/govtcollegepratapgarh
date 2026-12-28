@@ -520,7 +520,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Realtime clear on input
-    ['candidateName', 'appNumber', 'mobileNumber', 'fatherName', 'motherName', 'dob', 'aadhaarCard', 'marksheet1', 'certificate'].forEach(id => {
+    ['candidateName', 'appNumber', 'mobileNumber', 'fatherName', 'motherName', 'enrollmentNumber', 'dob', 'startYear', 'endYear', 'aadhaarCard', 'marksheet1', 'certificate'].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
         el.addEventListener('input', () => clearFieldError(id));
@@ -529,7 +529,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     admissionForm.addEventListener('reset', () => {
-      ['candidateName', 'appNumber', 'mobileNumber', 'fatherName', 'motherName', 'dob', 'aadhaarCard', 'marksheet1', 'marksheet2', 'marksheet3', 'marksheet4', 'marksheet5', 'certificate'].forEach(id => clearFieldError(id));
+      ['candidateName', 'appNumber', 'mobileNumber', 'fatherName', 'motherName', 'enrollmentNumber', 'dob', 'startYear', 'endYear', 'aadhaarCard', 'marksheet1', 'marksheet2', 'marksheet3', 'marksheet4', 'marksheet5', 'certificate'].forEach(id => clearFieldError(id));
     });
 
     admissionForm.addEventListener('submit', (e) => {
@@ -542,7 +542,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const mobNum = document.getElementById('mobileNumber');
       const father = document.getElementById('fatherName');
       const mother = document.getElementById('motherName');
+      const enrollment = document.getElementById('enrollmentNumber');
       const dob = document.getElementById('dob');
+      const startYear = document.getElementById('startYear');
+      const endYear = document.getElementById('endYear');
       const aadhaar = document.getElementById('aadhaarCard');
       const mark1 = document.getElementById('marksheet1');
       const cert = document.getElementById('certificate');
@@ -601,6 +604,41 @@ document.addEventListener('DOMContentLoaded', () => {
         clearFieldError('dob');
       }
 
+      // Validate Start Year
+      const startYearVal = startYear ? startYear.value.trim() : '';
+      const startYearNum = parseInt(startYearVal, 10);
+      if (startYear) {
+        if (!/^\d{4}$/.test(startYearVal) || startYearNum < 1950 || startYearNum > 2100) {
+          setFieldError('startYear', 'Please enter a valid 4-digit start year.');
+          isValid = false;
+          if (!firstErrorEl) firstErrorEl = startYear;
+        } else {
+          clearFieldError('startYear');
+        }
+      }
+
+      // Validate End Year
+      const endYearVal = endYear ? endYear.value.trim() : '';
+      const endYearNum = parseInt(endYearVal, 10);
+      if (endYear) {
+        if (!/^\d{4}$/.test(endYearVal) || endYearNum < 1950 || endYearNum > 2100) {
+          setFieldError('endYear', 'Please enter a valid 4-digit end year.');
+          isValid = false;
+          if (!firstErrorEl) firstErrorEl = endYear;
+        } else if (!Number.isNaN(startYearNum) && endYearNum < startYearNum) {
+          setFieldError('endYear', 'End year cannot be earlier than start year.');
+          isValid = false;
+          if (!firstErrorEl) firstErrorEl = endYear;
+        } else {
+          clearFieldError('endYear');
+        }
+      }
+
+      // Clear optional enrollment error
+      if (enrollment) {
+        clearFieldError('enrollmentNumber');
+      }
+
       // Validate Aadhaar Card
       if (!aadhaar || !aadhaar.files || aadhaar.files.length === 0) {
         setFieldError('aadhaarCard', 'Please upload your Aadhaar Card copy.');
@@ -641,12 +679,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const summaryCandidate = document.getElementById('summaryCandidateName');
       const summaryApp = document.getElementById('summaryAppNumber');
+      const summaryEnrollment = document.getElementById('summaryEnrollmentNo');
+      const summarySession = document.getElementById('summarySession');
       const summaryFather = document.getElementById('summaryFatherName');
       const summaryMob = document.getElementById('summaryMobile');
       const receiptApp = document.getElementById('receiptAppNo');
 
+      const enrollmentVal = enrollment ? enrollment.value.trim() : '';
+      const sessionVal = (startYearVal && endYearVal) ? `${startYearVal}-${endYearVal}` : (startYearVal || endYearVal);
+
       if (summaryCandidate) summaryCandidate.textContent = candidateVal;
       if (summaryApp) summaryApp.textContent = appNumberVal;
+      if (summaryEnrollment) summaryEnrollment.textContent = enrollmentVal || 'Auto-generated';
+      if (summarySession) summarySession.textContent = sessionVal || '—';
       if (summaryFather) summaryFather.textContent = fatherVal;
       if (summaryMob) summaryMob.textContent = mobileVal;
       if (receiptApp) receiptApp.textContent = appNumberVal;
@@ -750,7 +795,10 @@ document.addEventListener('DOMContentLoaded', () => {
     formData.append('mobile', document.getElementById('mobileNumber')?.value?.trim() || '');
     formData.append('father_name', document.getElementById('fatherName')?.value?.trim() || '');
     formData.append('mother_name', document.getElementById('motherName')?.value?.trim() || '');
+    formData.append('enrollment_no', document.getElementById('enrollmentNumber')?.value?.trim() || '');
     formData.append('dob', document.getElementById('dob')?.value || '');
+    formData.append('start_year', document.getElementById('startYear')?.value?.trim() || '');
+    formData.append('end_year', document.getElementById('endYear')?.value?.trim() || '');
     formData.append('document_type', document.getElementById('certificate')?.value || 'cc_only');
     formData.append('razorpay_payment_id', paymentResponse.razorpay_payment_id || '');
     formData.append('razorpay_order_id', paymentResponse.razorpay_order_id || '');
@@ -832,7 +880,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const mobileVal = document.getElementById('mobileNumber')?.value?.trim() || '';
       const fatherVal = document.getElementById('fatherName')?.value?.trim() || '';
       const motherVal = document.getElementById('motherName')?.value?.trim() || '';
+      const enrollmentVal = document.getElementById('enrollmentNumber')?.value?.trim() || '';
       const dobVal = document.getElementById('dob')?.value || '';
+      const startYearVal = document.getElementById('startYear')?.value?.trim() || '';
+      const endYearVal = document.getElementById('endYear')?.value?.trim() || '';
       const certVal = document.getElementById('certificate')?.value || '';
 
       // Check selected payment method preference
@@ -898,10 +949,13 @@ document.addEventListener('DOMContentLoaded', () => {
           application_no: appNumberVal,
           father_name: fatherVal,
           mother_name: motherVal,
+          enrollment_no: enrollmentVal,
           dob: dobVal,
+          start_year: startYearVal,
+          end_year: endYearVal,
           mobile: mobileVal,
           certificate: certVal,
-          session: '2026-27',
+          session: (startYearVal && endYearVal) ? `${startYearVal}-${endYearVal}` : '2026-27',
           college: 'Government PG College, Pratapgarh'
         },
         theme: {

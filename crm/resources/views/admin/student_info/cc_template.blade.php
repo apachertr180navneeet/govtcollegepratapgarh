@@ -57,8 +57,8 @@
 
         $studentName = !empty($student->student_name) ? $student->student_name : ($application->candidate_name ?? '');
         $fatherName = !empty($student->father_name) ? $student->father_name : ($application->father_name ?? '');
-        $sessionFrom = !empty($student->session) ? $student->session : '2026';
-        $sessionTo = !empty($student->pass_year) ? $student->pass_year : '2027';
+        $sessionFrom = !empty($application->start_year) ? $application->start_year : (!empty($student->session) ? $student->session : '2026');
+        $sessionTo = !empty($application->end_year) ? $application->end_year : (!empty($student->pass_year) ? $student->pass_year : '2027');
         $characterText = $character ?? 'Good';
         $issueDate = date('d-m-Y');
     @endphp

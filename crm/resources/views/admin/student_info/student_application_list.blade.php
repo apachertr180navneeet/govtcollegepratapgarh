@@ -32,6 +32,8 @@
                         <tr>
                             <th>#</th>
                             <th>Application / Roll No</th>
+                            <th>Enrollment No</th>
+                            <th>Session</th>
                             <th>Candidate Name</th>
                             <th>Mobile</th>
                             <th>Father Name</th>
@@ -55,6 +57,14 @@
                                         </a>
                                     @else
                                         {{ $app->application_no }}
+                                    @endif
+                                </td>
+                                <td>{{ $app->enrollment_no ?: '-' }}</td>
+                                <td>
+                                    @if(!empty($app->start_year) || !empty($app->end_year))
+                                        {{ $app->start_year ?? '' }}{{ (!empty($app->start_year) && !empty($app->end_year)) ? '-' : '' }}{{ $app->end_year ?? '' }}
+                                    @else
+                                        -
                                     @endif
                                 </td>
                                 <td>{{ $app->candidate_name ?: '-' }}</td>
@@ -163,7 +173,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="12" class="text-center text-muted py-4">No student applications found.</td>
+                                <td colspan="14" class="text-center text-muted py-4">No student applications found.</td>
                             </tr>
                         @endforelse
                     </tbody>

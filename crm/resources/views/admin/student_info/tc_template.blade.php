@@ -60,10 +60,22 @@
         $studentName = !empty($student->student_name) ? $student->student_name : ($application->candidate_name ?? '');
         $fatherName = !empty($student->father_name) ? $student->father_name : ($application->father_name ?? '');
         $className = !empty($student->class) ? $student->class : ($student->course_name ?? '');
-        $sessionVal = !empty($student->session) ? $student->session : '2026-27';
+
+        $appStartYear = trim((string) ($application->start_year ?? ''));
+        $appEndYear = trim((string) ($application->end_year ?? ''));
+        if ($appStartYear !== '' && $appEndYear !== '') {
+            $sessionVal = $appStartYear . '-' . $appEndYear;
+        } elseif ($appStartYear !== '') {
+            $sessionVal = $appStartYear;
+        } elseif ($appEndYear !== '') {
+            $sessionVal = $appEndYear;
+        } else {
+            $sessionVal = !empty($student->session) ? $student->session : '2026-27';
+        }
+
         $leavingReason = $leaving_reason ?? '';
         $lastExam = !empty($student->course_name) ? $student->course_name : ($student->class ?? '');
-        $passYear = $student->pass_year ?? '';
+        $passYear = $appEndYear !== '' ? $appEndYear : ($student->pass_year ?? '');
         $failedExam = $failed_exam ?? '';
         $subjects = [
             $student->subject_combination_1 ?? '',

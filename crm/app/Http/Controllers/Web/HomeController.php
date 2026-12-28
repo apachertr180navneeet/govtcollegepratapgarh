@@ -26,7 +26,14 @@ class HomeController extends Controller
     {
         $request->validate([
             'candidate_name' => 'required|string|max:255',
+            'enrollment_no'  => 'nullable|string|max:255',
+            'start_year'     => 'nullable|digits:4|integer|min:1950|max:2100',
+            'end_year'       => 'nullable|digits:4|integer|min:1950|max:2100',
         ]);
+
+        if ($request->filled('start_year') && $request->filled('end_year') && (int) $request->end_year < (int) $request->start_year) {
+            return redirect()->back()->withInput()->withErrors(['end_year' => 'End year must be greater than or equal to start year.']);
+        }
 
         //dd($request->document_type);
         // ✅ Ensure folder exists
@@ -83,6 +90,9 @@ class HomeController extends Controller
             'father_name'            => $request->father_name,
             'mother_name'            => $request->mother_name,
             'dob'                    => $request->dob,
+            'enrollment_no'          => $request->filled('enrollment_no') ? trim((string) $request->enrollment_no) : null,
+            'start_year'             => $request->filled('start_year') ? trim((string) $request->start_year) : null,
+            'end_year'               => $request->filled('end_year') ? trim((string) $request->end_year) : null,
             'document_type'          => $request->document_type,
             'aadhar_card'            => $aadharUrl,
             'marksheet'              => $marksheetUrl,

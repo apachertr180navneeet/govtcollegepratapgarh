@@ -32,6 +32,8 @@ class StudentApplication extends Model
         'tc_cartificate',
         'tc_serial_no',
         'enrollment_no',
+        'start_year',
+        'end_year',
         'razorpay_order_id',
         'razorpay_payment_id',
         'payment_status',

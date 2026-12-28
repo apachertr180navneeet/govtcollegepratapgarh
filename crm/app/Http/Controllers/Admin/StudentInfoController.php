@@ -488,10 +488,10 @@ class StudentInfoController extends Controller
         }
         $serialNumber = str_pad($nextSerial, 6, '0', STR_PAD_LEFT);
 
-        if ($application && $application->enrollment_no) {
-            $enrollmentNo = $application->enrollment_no;
+        if ($application && !empty(trim((string) $application->enrollment_no))) {
+            $enrollmentNo = trim((string) $application->enrollment_no);
         } else {
-            $lastEnroll = StudentApplication::max('enrollment_no');
+            $lastEnroll = StudentApplication::where('enrollment_no', 'like', 'EN%')->max('enrollment_no');
             $nextEnroll = $lastEnroll ? intval(substr($lastEnroll, 2)) + 1 : 1;
             $enrollmentNo = 'EN' . str_pad($nextEnroll, 6, '0', STR_PAD_LEFT);
         }
